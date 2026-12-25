@@ -72,10 +72,15 @@ def mark(lines):
     return list(unique.values())
 
 
+def visible(text):
+    """Write out characters a browser would hide or reorder, such as line separators and bidi marks."""
+    return ''.join(c if c.isprintable() or c == '\t' else f'\\u{ord(c):04x}' for c in text)
+
+
 def parse_patch(text):
     """Split a unified diff into files with numbered lines."""
     files, current, old, new = [], None, 0, 0
-    for line in text.splitlines():
+    for line in text.split('\n'):
         if line.startswith('diff --git '):
             current = dict(path=line.split(' b/', 1)[1], lines=[], added=0, removed=0)
             files.append(current)
@@ -84,18 +89,18 @@ def parse_patch(text):
         elif hunk := re.match(r'@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@', line):
             old, new = int(hunk[1]), int(hunk[2])
             current['lines'].append(dict(kind='gap', text=''))
-        elif not current['lines'] or line.startswith('\\'):
+        elif not current['lines'] or not line or line.startswith('\\'):
             continue  # file headers and "no newline" markers
         elif line.startswith('+'):
-            current['lines'].append(dict(kind='add', new=new, text=line[1:]))
+            current['lines'].append(dict(kind='add', new=new, text=visible(line[1:])))
             current['added'] += 1
             new += 1
         elif line.startswith('-'):
-            current['lines'].append(dict(kind='del', old=old, text=line[1:]))
+            current['lines'].append(dict(kind='del', old=old, text=visible(line[1:])))
             current['removed'] += 1
             old += 1
         else:
-            current['lines'].append(dict(kind='same', old=old, new=new, text=line[1:]))
+            current['lines'].append(dict(kind='same', old=old, new=new, text=visible(line[1:])))
             old, new = old + 1, new + 1
     for item in files:
         item['marks'] = mark(item['lines'])
@@ -119,7 +124,9 @@ def read_log(text):
         if at[name] is None:
             return 'not_run'
         return 'passed' if at[following] is not None else 'failed'
-    ran = re.search(r'^Ran (\d+) tests? in', text, re.M)
+    ran = re.search(r'^Ran (\d+) tests? in.*\n\s*(?:OK|FAILED)(?: \((.*)\))?', text, re.M)
+    counts = {name: int(n) for name, n in re.findall(r'([a-z ]+)=(\d+)', ran[2] or '')} if ran else {}
+    counts = {name.strip(): n for name, n in counts.items()}
     total = re.search(r'^(?:PASS|FAIL)\w*: \d+/(\d+) round-trip', text, re.M)
     trips = {}
     for runtime, label in LOG_NAMES.items():
@@ -127,7 +134,8 @@ def read_log(text):
         trips[runtime] = dict(state='not_run' if not results else 'passed' if set(results) == {'PASS'} and total else 'failed',
                               passed=results.count('PASS'), total=int(total[1]) if total else len(results))
     return dict(build=dict(python='none', typescript=step('typescript', 'csharp'), csharp=step('csharp', 'unit')),
-                unit=dict(state=step('unit', 'trip'), total=int(ran[1]) if ran else None), trips=trips)
+                unit=dict(state=step('unit', 'trip'), passed=int(ran[1]) - sum(counts.values()) if ran else None,
+                          skipped=counts.get('skipped', 0)), trips=trips)
 
 
 def behavior(report):
@@ -160,8 +168,10 @@ def samples(proposal_folder, report, name):
             for request, result in zip(given['requests'], outputs[0]):
                 value = result['fields'].get(key)
                 if value not in (None, '', [], 0, '0'):
-                    # Only telemetry sends the same quantity it decodes; other inputs are unrelated values.
-                    rows.setdefault(json.dumps(value), dict(input=request.get('speed') if kind == 'telemetry' else None,
+                    # Some requests pair a value to send with an unrelated payload to decode. Link them only
+                    # when encoding the sent value produced exactly the payload that was decoded.
+                    same = kind == 'telemetry' and result.get('constructed_payload') == request.get('payload')
+                    rows.setdefault(json.dumps(value), dict(input=request.get('speed') if same else None,
                                                            value=value, flag=result[flag]))
         except (KeyError, IndexError, TypeError, ValueError):
             return None
@@ -212,7 +222,7 @@ def detail(identity, folder):
     log_path = proposal_folder / 'validation.log'
     log = read_log(log_path.read_text(errors='replace') if log_path.is_file() else '')
     patch = next((p for p in (proposal_folder / 'validated.patch', proposal_folder / 'proposal.patch') if p.is_file()), None)
-    files = parse_patch(patch.read_text()) if patch else []
+    files = parse_patch(patch.read_bytes().decode('utf-8', 'replace')) if patch else []
     grouped = {name: [f for f in files if group_of(f['path']) == name] for name in (*RUNTIMES, 'schema', 'generated', 'tests', 'other')}
     checked = behavior(report)
     runtimes = {}

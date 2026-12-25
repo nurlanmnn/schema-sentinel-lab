@@ -25,8 +25,16 @@ function useActiveTime(id: string) {
   return seconds
 }
 
-function show(value: unknown) {
-  if (typeof value === 'number') return String(Number(value.toPrecision(6)))
+/** Round for reading, but never so far that two different test values look the same. */
+function digits(values: unknown[]) {
+  const numbers = [...new Set(values.filter((v) => typeof v === 'number'))]
+  let precision = 6
+  while (precision < 17 && new Set(numbers.map((n) => Number(n.toPrecision(precision)))).size < numbers.length) precision += 1
+  return precision
+}
+
+function show(value: unknown, precision: number) {
+  if (typeof value === 'number') return String(Number(value.toPrecision(precision)))
   return typeof value === 'string' ? value : JSON.stringify(value)
 }
 
@@ -42,7 +50,11 @@ export function ChangePage({ id, next, onDecision }: { id: string; next: Summary
 
   if (error) return <div className="blank"><h1>This change could not be opened</h1><p>{error}</p><button className="solid" onClick={load}>Try again</button></div>
   if (!change) return <Skeleton />
-  return <Loaded change={change} next={next} onReview={(review) => { setChange({ ...change, review }); onDecision() }} />
+  return <Loaded change={change} next={next} onReview={(review) => {
+    // Answers can arrive out of order. The longer history is the newer one.
+    setChange((now) => now && review.history.length >= now.review.history.length ? { ...now, review } : now)
+    onDecision()
+  }} />
 }
 
 function Loaded({ change, next, onReview }: { change: Detail; next: Summary | null; onReview: (review: Review) => void }) {
@@ -77,6 +89,7 @@ function Loaded({ change, next, onReview }: { change: Detail; next: Summary | nu
   const size = Math.max(heading.length, change.title.before?.length ?? 0)
   const schemaLines = change.title.before ? [] : change.shared.schema.flatMap((f) => f.lines)
     .filter((l) => (l.kind === 'add' || l.kind === 'del') && l.text.trim() && !l.text.trim().startsWith('//'))
+  const precision = Math.max(digits(change.samples?.rows.map((r) => r.input) ?? []), digits(change.samples?.rows.map((r) => r.value) ?? []))
   const problem = (field: string) => missing?.field === field && <small className="missing" id={field + '-help'} role="alert">{missing.text}</small>
 
   return (
@@ -104,7 +117,7 @@ function Loaded({ change, next, onReview }: { change: Detail; next: Summary | nu
             <tbody>
               {change.samples.rows.map((row, i) => (
                 <tr key={i}>
-                  {row.input !== null && <td>Sent {show(row.input)}</td>}<th scope="row">{show(row.value)}</th>
+                  {change.samples!.rows.some((r) => r.input !== null) && <td>{row.input !== null && `Sent ${show(row.input, precision)}`}</td>}<th scope="row">{show(row.value, precision)}</th>
                   <td><span className={row.flag ? 'flag on' : 'flag'}>{change.samples!.flag === 'speeding' ? (row.flag ? 'speeding' : 'not speeding') : row.flag ? 'in stock' : 'not in stock'}</span></td>
                 </tr>
               ))}
@@ -166,7 +179,7 @@ function Loaded({ change, next, onReview }: { change: Detail; next: Summary | nu
           <div className="facts">
             {change.intended_behavior && <div><h2>Intended behavior</h2><p>{change.intended_behavior}</p></div>}
             {change.rationale && <div><h2>The model’s explanation</h2><p>{change.rationale}</p>{change.confidence !== null && <p>It rated its own confidence at {Math.round(change.confidence * 100)}%. That is a claim, not a test result.</p>}</div>}
-            <div><h2>Shared checks</h2><p>{change.unit.state === 'passed' ? `${change.unit.total} unit tests passed for the whole project.` : change.unit.state === 'failed' ? 'The project’s unit tests failed.' : 'The project’s unit tests were not reached.'}{' '}
+            <div><h2>Shared checks</h2><p>{change.unit.state === 'passed' ? `${change.unit.passed} unit tests passed for the whole project${change.unit.skipped ? ` and ${change.unit.skipped} were skipped` : ''}.` : change.unit.state === 'failed' ? 'The project’s unit tests failed.' : 'The project’s unit tests were not reached.'}{' '}
               {change.has_log && <a href={'/api/log' + query(change.id)} target="_blank" rel="noreferrer">Open the full log</a>}</p></div>
           </div>
         </section>

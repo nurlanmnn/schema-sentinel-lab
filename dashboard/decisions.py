@@ -38,10 +38,21 @@ def manifest_digest(folder):
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
 
+def altered(folder):
+    """Name the first evidence file whose bytes differ from the exported manifest."""
+    manifest = read(folder / 'review/manifest.json') or {}
+    for name, metadata in manifest.get('artifacts', {}).items():
+        # The page shows run/, the verifier reads review/. Both must be the same bytes.
+        for path in (folder / 'run' / name, folder / 'review/artifacts' / name):
+            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != metadata['sha256']:
+                return name
+    return None
+
+
 def load(root, identity, folder):
     record = read(location(root, identity)) or dict(id=identity, runtimes={}, history=[], active_seconds=0)
     # Evidence that changed after a decision makes that decision stale, never silently valid.
-    record['stale'] = bool(record['runtimes']) and record.get('manifest_sha256') != manifest_digest(folder)
+    record['stale'] = bool(record['runtimes']) and (record.get('manifest_sha256') != manifest_digest(folder) or altered(folder) is not None)
     record['outcome'] = 'pending' if record['stale'] else outcome(record['runtimes'])
     return record
 
@@ -54,11 +65,8 @@ def eligible(folder):
 def check(folder, record):
     """Ask the existing review verifier whether this decision matches untouched evidence."""
     manifest = read(folder / 'review/manifest.json')
-    for name, metadata in manifest['artifacts'].items():
-        # The page shows run/, the verifier reads review/. Both must be the same bytes.
-        shown = folder / 'run' / name
-        if not shown.is_file() or hashlib.sha256(shown.read_bytes()).hexdigest() != metadata['sha256']:
-            raise ContractError('displayed evidence differs from the review bundle: ' + name)
+    if name := altered(folder):
+        raise ContractError('displayed evidence differs from the review bundle: ' + name)
     notes = [f"{LOG_NAMES[name]} {choice['decision']}: {choice['reason'] or 'no note given'}"
              for name, choice in record['runtimes'].items()]
     reviewers = sorted({choice['reviewer'] for choice in record['runtimes'].values()})

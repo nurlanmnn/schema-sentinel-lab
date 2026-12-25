@@ -124,6 +124,36 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(result['build']['typescript'], 'failed')
         self.assertEqual((result['build']['csharp'], result['unit']['state'], result['trips']['python']['state']), ('not_run',) * 3)
 
+    def test_editing_the_patch_after_approval_cancels_it(self):
+        for runtime in evidence.RUNTIMES:
+            self.decide(runtime=runtime)
+        shown = self.root / 'suite/good/run/proposal/validated.patch'
+        shown.write_text(PATCH.replace('108.0', '999.0'))
+        review = self.client.get('/api/change', params=dict(id='suite/good')).json()['review']
+        self.assertEqual((review['stale'], review['outcome']), (True, 'pending'))
+
+    def test_hidden_characters_stay_inside_their_line(self):
+        [shown] = evidence.parse_patch('diff --git a/x b/x\n@@ -1 +1 @@\n-a = 1\n+a = "b\u2028HIDDEN\u202e"\n')
+        self.assertEqual([(l['kind'], l['text']) for l in shown['lines'][1:]], [('del', 'a = 1'), ('add', 'a = "b\\u2028HIDDEN\\u202e"')])
+
+    def test_skipped_tests_are_not_counted_as_passed(self):
+        log = '> python -m unittest discover\nRan 23 tests in 0.5s\n\nOK (skipped=1, expected failures=2)\n> python testbed/scripts/run-local.py\n'
+        self.assertEqual(evidence.read_log(log)['unit'], dict(state='passed', passed=20, skipped=1))
+
+    def test_sent_values_are_linked_only_to_their_own_payload(self):
+        folder = self.root / 'telemetry'
+        folder.mkdir()
+        results = [dict(fields=dict(speed=29), speeding=False, constructed_payload='other'),
+                   dict(fields=dict(speed=31), speeding=True, constructed_payload='same')]
+        given = dict(requests=[dict(speed=2147483646.75, payload='mine'), dict(speed=31.0, payload='same')], results=results)
+        (folder / 'expected.json').write_text(json.dumps(given))
+        for runtime in evidence.RUNTIMES:
+            (folder / f'{runtime}.json').write_text(json.dumps(dict(stdout=json.dumps(results))))
+        report = dict(telemetry_validation=dict(status='passed'))
+        self.assertEqual([r['input'] for r in evidence.samples(self.root, report, 'speed')['rows']], [None, 31.0])
+        (folder / 'csharp.json').write_text(json.dumps(dict(stdout='[]')))
+        self.assertIsNone(evidence.samples(self.root, report, 'speed'))
+
     def test_paths_hosts_and_other_sites_are_refused(self):
         for identity in ('../suite/good', '/etc', 'suite/good/run', ''):
             self.assertEqual(self.client.get('/api/change', params=dict(id=identity)).status_code, 404)

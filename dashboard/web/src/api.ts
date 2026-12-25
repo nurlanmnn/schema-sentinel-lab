@@ -4,7 +4,7 @@ export const NAMES: Record<Runtime, string> = { python: 'Python', typescript: 'T
 
 export type State = 'passed' | 'failed' | 'not_run' | 'none'
 export type Choice = { decision: 'approve' | 'reject'; reviewer: string; reason: string; at: string }
-export type Review = { outcome: 'pending' | 'approved' | 'rejected'; stale: boolean; runtimes: Partial<Record<Runtime, Choice>>; active_seconds: number }
+export type Review = { outcome: 'pending' | 'approved' | 'rejected'; stale: boolean; runtimes: Partial<Record<Runtime, Choice>>; active_seconds: number; history: unknown[] }
 export type Summary = {
   id: string; suite: string; case: string; finished: number; title: { before: string | null; after: string | null }
   category: string | null; label: string; meaning_flagged: boolean; validation: string; source: 'model' | 'recipe' | 'none'
@@ -19,7 +19,7 @@ export type RuntimeEvidence = {
 export type Detail = Summary & {
   message: string | null; field_number: number | null; events: { category: string; label: string; reason: string }[]; unsupported: unknown[]
   comment_changes: { element: string; old_comment: string; new_comment: string }[]; intended_behavior: string | null
-  rationale: string | null; confidence: number | null; error: string | null; unit: { state: State; total: number | null }; has_log: boolean
+  rationale: string | null; confidence: number | null; error: string | null; unit: { state: State; passed: number | null; skipped: number }; has_log: boolean
   samples: { field: string; flag: 'speeding' | 'in_stock'; rows: { input: number | null; value: unknown; flag: boolean }[] } | null
   runtimes: Record<Runtime, RuntimeEvidence>; shared: Record<'schema' | 'generated' | 'tests' | 'other', PatchFile[]>
 }
