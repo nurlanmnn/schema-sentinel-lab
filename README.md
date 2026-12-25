@@ -146,7 +146,9 @@ three runtimes, and hands the result to a person. **It never merges anything by 
    `patchgen/benchmark_oracle.py`, or the telemetry, inventory and pub/sub checkers in
    `testbed/`. These send real encoded messages and check every runtime's decoded values
    and decisions. A patch is `validation_passed` only if every step passes.
-5. **Review** (`patchgen/review.py`). This exports a local web page with the intended
+5. **Review** (`dashboard/`, `patchgen/review.py`). The [review dashboard](docs/patch-generation/dashboard.md)
+   shows each language's diff and checks and records approve or reject per language. All three
+   must be approved. `review.py` also exports one run as a local web page with the intended
    behavior, the full diff and all validation evidence. A person types their name and
    reason and downloads an approve/reject decision file, and `review verify` checks it.
    A failed patch can only be rejected. Nothing is applied to the real repo or merged.
@@ -207,7 +209,11 @@ python3.13 run_benchmark.py --local-codegen --output patchgen/evidence/my-benchm
 .venv/bin/python -m patchgen.live_suite --locked --full-benchmark --output patchgen/evidence/my-locked
 .venv/bin/python -m patchgen.repair_suite --source patchgen/evidence/my-locked --output patchgen/evidence/my-repair
 
-# Look at a result and record a decision
+# Review every finished run in the dashboard, or start a new one from it
+.venv/bin/python -m pip install -r dashboard/requirements.txt
+.venv/bin/python run_dashboard.py    # then open http://127.0.0.1:8080
+
+# Or review one exported run without the dashboard
 .venv/bin/python -m http.server 8765 --bind 127.0.0.1 --directory patchgen/evidence
 #   open http://127.0.0.1:8765/my-demo/review/index.html, decide, download review-decision.json
 .venv/bin/python -m patchgen.review verify --bundle patchgen/evidence/my-demo/review --decision ~/Downloads/review-decision.json
@@ -244,6 +250,7 @@ Run the setup line once in a new clone or worktree. Some tests need its TypeScri
 python3.13 run_local.py setup
 .venv/bin/python -m unittest discover -s patchgen/tests       # analysis + patch generation (~40 s)
 .venv/bin/python -m unittest discover -s testbed/tests -p 'test_*.py'
+.venv/bin/python -m unittest dashboard.tests.test_dashboard   # needs dashboard/requirements.txt
 ```
 
 Good starting tests for steps 1 and 2: `test_detector_boundaries.py`, `test_compatibility.py`,
@@ -269,6 +276,7 @@ For steps 3 to 5: `test_generator.py`, `test_anchor_edits.py`, `test_live_suite.
 | `patchgen/live_suite.py`, `repair_suite.py`, `held_out.py` | LLM evaluation, repair loop, held-out sealing |
 | `patchgen/oracle.py`, `benchmark_oracle.py`, `testbed/{telemetry,inventory,pubsub}/` | Independent checkers used by validation |
 | `patchgen/review.py`, `review_assets/` | Step 5: review page export and decision check |
+| `run_dashboard.py`, `dashboard/` | Step 5: review dashboard (FastAPI server, React page in `web/`) |
 | `tools/codegen/` | Pinned local Protobuf code generators (`--local-codegen`) |
 | `patchgen/fixtures/` | Example change requests (input) |
 | `patchgen/reference/` | Known-correct answers, used only for scoring after a run |

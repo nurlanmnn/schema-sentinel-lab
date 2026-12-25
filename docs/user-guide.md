@@ -67,7 +67,19 @@ We inspect these files under `patchgen/evidence/reviewer-telemetry/`:
 Failures may stop before some files appear. Review `validated.patch`;
 `proposal.patch` excludes later binding generation or test migration.
 
-## Open the review and record a decision
+## Review in the dashboard
+
+```sh
+.venv/bin/python -m pip install -r dashboard/requirements.txt
+.venv/bin/python run_dashboard.py
+```
+
+Open `http://127.0.0.1:8080`. Pick a change, read each language's diff and checks,
+enter your name, then approve or reject each language. The
+[dashboard notes](patch-generation/dashboard.md) explain what is saved and what is refused.
+The next section covers the older single-run page, which needs no extra packages.
+
+## Open one exported review and record a decision
 
 We serve the exported bundle locally in another terminal:
 
