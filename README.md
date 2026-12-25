@@ -215,7 +215,11 @@ python3.13 run_benchmark.py --local-codegen --output patchgen/evidence/my-benchm
 
 `run_demo.py --help` lists all 23 demo cases. `run_manual_baseline.py` packages one task for a
 person to do by hand, for the human-versus-tool comparison
-([guide](docs/patch-generation/manual-baseline.md)). More detail is in
+([guide](docs/patch-generation/manual-baseline.md)). To turn finished runs into accuracy by
+change category and propagation time, use `evaluation_report.py`
+([results](docs/evaluation/results.md), [draft report](docs/evaluation/evaluation-report.md),
+[draft memo](docs/evaluation/recommendation-memo.md)). New here? Start with the
+[installation guide](docs/installation-guide.md) and [user guide](docs/user-guide.md). More detail is in
 [docs/patch-generation/](docs/patch-generation/): [demo](docs/patch-generation/demo.md),
 [review](docs/patch-generation/review.md) and [contract](docs/patch-generation/contract.md).
 
@@ -234,7 +238,10 @@ keep the services running. See [testbed/README.md](testbed/README.md) for more.
 
 ## Run the tests
 
+Run the setup line once in a new clone or worktree. Some tests need its TypeScript compiler.
+
 ```sh
+python3.13 run_local.py setup
 .venv/bin/python -m unittest discover -s patchgen/tests       # analysis + patch generation (~40 s)
 .venv/bin/python -m unittest discover -s testbed/tests -p 'test_*.py'
 ```

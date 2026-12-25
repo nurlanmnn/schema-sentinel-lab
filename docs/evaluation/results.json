@@ -1,0 +1,594 @@
+{
+  "benchmark": {
+    "implementation_revision": "96da5b4abe20643bf1f4cfa7996c249e17104cbd",
+    "total": {
+      "cases": 20,
+      "classification_correct": 20,
+      "classification_accuracy": 1.0,
+      "expected_sites": 137,
+      "matched_sites": 137,
+      "missed_sites": 0,
+      "extra_sites": 61,
+      "site_recall": 1.0,
+      "site_precision": 0.6919191919191919,
+      "validated": 20
+    },
+    "by_category": {
+      "enum_value_added": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 4,
+        "matched_sites": 4,
+        "missed_sites": 0,
+        "extra_sites": 2,
+        "site_recall": 1.0,
+        "site_precision": 0.6666666666666666,
+        "validated": 1
+      },
+      "enum_value_renamed": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 4,
+        "matched_sites": 4,
+        "missed_sites": 0,
+        "extra_sites": 14,
+        "site_recall": 1.0,
+        "site_precision": 0.2222222222222222,
+        "validated": 1
+      },
+      "enum_value_retired": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 4,
+        "matched_sites": 4,
+        "missed_sites": 0,
+        "extra_sites": 14,
+        "site_recall": 1.0,
+        "site_precision": 0.2222222222222222,
+        "validated": 1
+      },
+      "field_added": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 8,
+        "matched_sites": 8,
+        "missed_sites": 0,
+        "extra_sites": 3,
+        "site_recall": 1.0,
+        "site_precision": 0.7272727272727273,
+        "validated": 1
+      },
+      "field_cardinality_changed": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 5,
+        "matched_sites": 5,
+        "missed_sites": 0,
+        "extra_sites": 4,
+        "site_recall": 1.0,
+        "site_precision": 0.5555555555555556,
+        "validated": 1
+      },
+      "field_json_name_changed": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 3,
+        "matched_sites": 3,
+        "missed_sites": 0,
+        "extra_sites": 6,
+        "site_recall": 1.0,
+        "site_precision": 0.3333333333333333,
+        "validated": 1
+      },
+      "field_packing_changed": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 6,
+        "matched_sites": 6,
+        "missed_sites": 0,
+        "extra_sites": 3,
+        "site_recall": 1.0,
+        "site_precision": 0.6666666666666666,
+        "validated": 1
+      },
+      "field_presence_added": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 11,
+        "matched_sites": 11,
+        "missed_sites": 0,
+        "extra_sites": 0,
+        "site_recall": 1.0,
+        "site_precision": 1.0,
+        "validated": 1
+      },
+      "field_removed": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 6,
+        "matched_sites": 6,
+        "missed_sites": 0,
+        "extra_sites": 0,
+        "site_recall": 1.0,
+        "site_precision": 1.0,
+        "validated": 1
+      },
+      "field_renamed": {
+        "cases": 3,
+        "classification_correct": 3,
+        "classification_accuracy": 1.0,
+        "expected_sites": 24,
+        "matched_sites": 24,
+        "missed_sites": 0,
+        "extra_sites": 0,
+        "site_recall": 1.0,
+        "site_precision": 1.0,
+        "validated": 3
+      },
+      "field_renumbered": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 9,
+        "matched_sites": 9,
+        "missed_sites": 0,
+        "extra_sites": 0,
+        "site_recall": 1.0,
+        "site_precision": 1.0,
+        "validated": 1
+      },
+      "field_type_changed": {
+        "cases": 5,
+        "classification_correct": 5,
+        "classification_accuracy": 1.0,
+        "expected_sites": 36,
+        "matched_sites": 36,
+        "missed_sites": 0,
+        "extra_sites": 13,
+        "site_recall": 1.0,
+        "site_precision": 0.7346938775510204,
+        "validated": 5
+      },
+      "fields_grouped_in_oneof": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 9,
+        "matched_sites": 9,
+        "missed_sites": 0,
+        "extra_sites": 2,
+        "site_recall": 1.0,
+        "site_precision": 0.8181818181818182,
+        "validated": 1
+      },
+      "message_renamed": {
+        "cases": 1,
+        "classification_correct": 1,
+        "classification_accuracy": 1.0,
+        "expected_sites": 8,
+        "matched_sites": 8,
+        "missed_sites": 0,
+        "extra_sites": 0,
+        "site_recall": 1.0,
+        "site_precision": 1.0,
+        "validated": 1
+      }
+    },
+    "cases": [
+      {
+        "case": "pubsub-rename",
+        "category": "field_renamed",
+        "status": "validation_passed",
+        "seconds": 22.291517499950714,
+        "label": "renaming",
+        "comments_flagged": false
+      },
+      {
+        "case": "pubsub-removal",
+        "category": "field_removed",
+        "status": "validation_passed",
+        "seconds": 12.15083912492264,
+        "label": "breaking",
+        "comments_flagged": false
+      },
+      {
+        "case": "pubsub-utf8",
+        "category": "field_type_changed",
+        "status": "validation_passed",
+        "seconds": 14.70401608303655,
+        "label": "breaking",
+        "comments_flagged": false
+      },
+      {
+        "case": "telemetry-rename",
+        "category": "field_renamed",
+        "status": "validation_passed",
+        "seconds": 10.740230707917362,
+        "label": "renaming",
+        "comments_flagged": false
+      },
+      {
+        "case": "telemetry-precision",
+        "category": "field_type_changed",
+        "status": "validation_passed",
+        "seconds": 13.246025583008304,
+        "label": "breaking",
+        "comments_flagged": false
+      },
+      {
+        "case": "telemetry-units",
+        "category": "field_renamed",
+        "status": "validation_passed",
+        "seconds": 14.266532541019842,
+        "label": "renaming",
+        "comments_flagged": true
+      },
+      {
+        "case": "inventory-width",
+        "category": "field_type_changed",
+        "status": "validation_passed",
+        "seconds": 10.225802291999571,
+        "label": "breaking",
+        "comments_flagged": false
+      },
+      {
+        "case": "inventory-zigzag",
+        "category": "field_type_changed",
+        "status": "validation_passed",
+        "seconds": 15.17262820911128,
+        "label": "breaking",
+        "comments_flagged": false
+      },
+      {
+        "case": "inventory-stock-release",
+        "category": "enum_value_added",
+        "status": "validation_passed",
+        "seconds": 15.186119916965254,
+        "label": "safe-additive",
+        "comments_flagged": false
+      },
+      {
+        "case": "inventory-presence",
+        "category": "field_presence_added",
+        "status": "validation_passed",
+        "seconds": 14.46874179202132,
+        "label": "breaking",
+        "comments_flagged": false
+      },
+      {
+        "case": "inventory-labels",
+        "category": "field_cardinality_changed",
+        "status": "validation_passed",
+        "seconds": 12.71087037504185,
+        "label": "breaking",
+        "comments_flagged": false
+      },
+      {
+        "case": "inventory-reservation",
+        "category": "field_added",
+        "status": "validation_passed",
+        "seconds": 10.53318208293058,
+        "label": "safe-additive",
+        "comments_flagged": false
+      },
+      {
+        "case": "telemetry-quantized",
+        "category": "field_type_changed",
+        "status": "validation_passed",
+        "seconds": 9.452314583933912,
+        "label": "breaking",
+        "comments_flagged": true
+      },
+      {
+        "case": "inventory-state-rename",
+        "category": "enum_value_renamed",
+        "status": "validation_passed",
+        "seconds": 10.812450250028633,
+        "label": "renaming",
+        "comments_flagged": false
+      },
+      {
+        "case": "telemetry-message-rename",
+        "category": "message_renamed",
+        "status": "validation_passed",
+        "seconds": 9.524970125057735,
+        "label": "renaming",
+        "comments_flagged": false
+      },
+      {
+        "case": "telemetry-tag-move",
+        "category": "field_renumbered",
+        "status": "validation_passed",
+        "seconds": 8.747519333963282,
+        "label": "breaking",
+        "comments_flagged": true
+      },
+      {
+        "case": "telemetry-json-key",
+        "category": "field_json_name_changed",
+        "status": "validation_passed",
+        "seconds": 9.337309584021568,
+        "label": "breaking",
+        "comments_flagged": false
+      },
+      {
+        "case": "inventory-packed-bins",
+        "category": "field_packing_changed",
+        "status": "validation_passed",
+        "seconds": 10.709258332964964,
+        "label": "safe-additive",
+        "comments_flagged": false
+      },
+      {
+        "case": "inventory-routing-oneof",
+        "category": "fields_grouped_in_oneof",
+        "status": "validation_passed",
+        "seconds": 9.870754499919713,
+        "label": "breaking",
+        "comments_flagged": false
+      },
+      {
+        "case": "inventory-state-retirement",
+        "category": "enum_value_retired",
+        "status": "validation_passed",
+        "seconds": 9.898595458944328,
+        "label": "breaking",
+        "comments_flagged": false
+      }
+    ],
+    "time": {
+      "runs": 20,
+      "median": 10.776340478972998,
+      "slowest": 22.291517499950714,
+      "within_target": 20
+    }
+  },
+  "live": [
+    {
+      "run": "locked-inkling-0045",
+      "model": "inkling-2-mini-q8_0",
+      "locked": "0045",
+      "case_split": {
+        "pubsub-rename": "development",
+        "pubsub-removal": "development",
+        "pubsub-utf8": "development",
+        "telemetry-rename": "development",
+        "telemetry-precision": "development",
+        "telemetry-units": "development",
+        "inventory-width": "development",
+        "telemetry-quantized": "development"
+      },
+      "planned": 8,
+      "attempts": 8,
+      "validated": 8,
+      "excluded_faults": [],
+      "cases": [
+        {
+          "case": "pubsub-rename",
+          "validated": true,
+          "seconds": 108.48956274997909,
+          "model_seconds": 95.72554891806794
+        },
+        {
+          "case": "pubsub-removal",
+          "validated": true,
+          "seconds": 137.18767454195768,
+          "model_seconds": 127.7091960000107
+        },
+        {
+          "case": "pubsub-utf8",
+          "validated": true,
+          "seconds": 235.41171095799655,
+          "model_seconds": 223.78901045792736
+        },
+        {
+          "case": "telemetry-rename",
+          "validated": true,
+          "seconds": 187.2413918329985,
+          "model_seconds": 178.8496090430417
+        },
+        {
+          "case": "telemetry-precision",
+          "validated": true,
+          "seconds": 132.956606791995,
+          "model_seconds": 125.24436900002183
+        },
+        {
+          "case": "telemetry-units",
+          "validated": true,
+          "seconds": 187.1662301250035,
+          "model_seconds": 179.30700800096383
+        },
+        {
+          "case": "inventory-width",
+          "validated": true,
+          "seconds": 358.0782476250315,
+          "model_seconds": 349.51062216598075
+        },
+        {
+          "case": "telemetry-quantized",
+          "validated": true,
+          "seconds": 406.12491812498774,
+          "model_seconds": 398.19907708396204
+        }
+      ],
+      "time": {
+        "runs": 8,
+        "median": 187.203810979001,
+        "slowest": 406.12491812498774,
+        "within_target": 8
+      }
+    },
+    {
+      "run": "fresh2-inkling-q8-s1",
+      "model": "inkling-2-mini-q8_0",
+      "locked": null,
+      "case_split": {
+        "fresh-entity-name-presence": "fresh_screen",
+        "fresh-telemetry-speed-presence": "fresh_screen",
+        "fresh-telemetry-asset-rename": "fresh_screen",
+        "fresh-inventory-quantity-unsigned": "fresh_screen",
+        "fresh-inventory-state-bool": "fresh_screen"
+      },
+      "planned": 5,
+      "attempts": 5,
+      "validated": 4,
+      "excluded_faults": [],
+      "cases": [
+        {
+          "case": "fresh-entity-name-presence",
+          "validated": true,
+          "seconds": 337.77297229203396,
+          "model_seconds": 327.3115624990314
+        },
+        {
+          "case": "fresh-telemetry-speed-presence",
+          "validated": false,
+          "seconds": 463.9470061659813,
+          "model_seconds": 457.6593008330092
+        },
+        {
+          "case": "fresh-telemetry-asset-rename",
+          "validated": true,
+          "seconds": 233.38536283397116,
+          "model_seconds": 224.25132904102793
+        },
+        {
+          "case": "fresh-inventory-quantity-unsigned",
+          "validated": true,
+          "seconds": 262.8288442079793,
+          "model_seconds": 254.75985520804534
+        },
+        {
+          "case": "fresh-inventory-state-bool",
+          "validated": true,
+          "seconds": 416.07518866698956,
+          "model_seconds": 409.3710689590662
+        }
+      ],
+      "time": {
+        "runs": 5,
+        "median": 337.77297229203396,
+        "slowest": 463.9470061659813,
+        "within_target": 5
+      }
+    },
+    {
+      "run": "fresh2-inkling-q8-s2",
+      "model": "inkling-2-mini-q8_0",
+      "locked": null,
+      "case_split": {
+        "fresh-entity-name-presence": "fresh_screen",
+        "fresh-telemetry-speed-presence": "fresh_screen",
+        "fresh-telemetry-asset-rename": "fresh_screen",
+        "fresh-inventory-quantity-unsigned": "fresh_screen",
+        "fresh-inventory-state-bool": "fresh_screen"
+      },
+      "planned": 5,
+      "attempts": 5,
+      "validated": 3,
+      "excluded_faults": [],
+      "cases": [
+        {
+          "case": "fresh-entity-name-presence",
+          "validated": false,
+          "seconds": 625.0613646249985,
+          "model_seconds": 623.7227574160206
+        },
+        {
+          "case": "fresh-telemetry-speed-presence",
+          "validated": false,
+          "seconds": 510.4302007080405,
+          "model_seconds": 503.46596387500176
+        },
+        {
+          "case": "fresh-telemetry-asset-rename",
+          "validated": true,
+          "seconds": 210.97788275004132,
+          "model_seconds": 202.8636190420366
+        },
+        {
+          "case": "fresh-inventory-quantity-unsigned",
+          "validated": true,
+          "seconds": 298.65627554099774,
+          "model_seconds": 291.2949192080414
+        },
+        {
+          "case": "fresh-inventory-state-bool",
+          "validated": true,
+          "seconds": 393.4920116250287,
+          "model_seconds": 385.99270754196914
+        }
+      ],
+      "time": {
+        "runs": 5,
+        "median": 393.4920116250287,
+        "slowest": 625.0613646249985,
+        "within_target": 5
+      }
+    },
+    {
+      "run": "fresh2-inkling-q8-s3",
+      "model": "inkling-2-mini-q8_0",
+      "locked": null,
+      "case_split": {
+        "fresh-entity-name-presence": "fresh_screen",
+        "fresh-telemetry-speed-presence": "fresh_screen",
+        "fresh-telemetry-asset-rename": "fresh_screen",
+        "fresh-inventory-quantity-unsigned": "fresh_screen",
+        "fresh-inventory-state-bool": "fresh_screen"
+      },
+      "planned": 5,
+      "attempts": 5,
+      "validated": 4,
+      "excluded_faults": [],
+      "cases": [
+        {
+          "case": "fresh-entity-name-presence",
+          "validated": false,
+          "seconds": 617.127929957991,
+          "model_seconds": 615.7877180419746
+        },
+        {
+          "case": "fresh-telemetry-speed-presence",
+          "validated": true,
+          "seconds": 801.3385248749983,
+          "model_seconds": 793.6494926240412
+        },
+        {
+          "case": "fresh-telemetry-asset-rename",
+          "validated": true,
+          "seconds": 224.20789383299416,
+          "model_seconds": 216.08175820903853
+        },
+        {
+          "case": "fresh-inventory-quantity-unsigned",
+          "validated": true,
+          "seconds": 254.9432437500218,
+          "model_seconds": 246.20422853995115
+        },
+        {
+          "case": "fresh-inventory-state-bool",
+          "validated": true,
+          "seconds": 318.226100333035,
+          "model_seconds": 310.3004211669904
+        }
+      ],
+      "time": {
+        "runs": 5,
+        "median": 318.226100333035,
+        "slowest": 801.3385248749983,
+        "within_target": 5
+      }
+    }
+  ]
+}

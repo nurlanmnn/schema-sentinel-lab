@@ -15,7 +15,7 @@ ggml-org publishes GGUF conversions that llama.cpp runs on ROCm:
 
 ## Costs and safety
 
-- One MI300X droplet costs about $2 an hour (check the console price). The $100 credit expires on 2026-12-02.
+- One MI300X droplet costs about $2 an hour (check the console price). The $100 credit expired on 2026-12-02, so the next model run (including the held-out run) needs a newly paid GPU host. No other part of the project needs it.
 - **A powered-off droplet is still billed. Destroy it when finished.**
 - The server listens only on the droplet's loopback address. The Mac reaches it through an SSH tunnel, so nothing is exposed to the internet and no API key is used.
 
