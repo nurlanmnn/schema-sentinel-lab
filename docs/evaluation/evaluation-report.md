@@ -54,6 +54,28 @@ minutes. The slowest newer attempt took 13.4 minutes, almost all of it waiting f
 GPU could miss the target. The 10 to 20 seconds shown for fixed recipes used installed tools and warm caches.
 A first run on a new machine will take longer.
 
+**Random messages found a data-loss bug that our written cases missed.** On 2026-12-25 we sent
+309,000 random messages through the Python, TypeScript and C# services, using the current schemas. All
+three agreed on every one. To get there, we first had to set aside a few kinds of input on which they
+disagree. One of these matters for migrations.
+
+When a field is widened from `int32` to `int64`, updated senders can start sending numbers of 2^35 (about
+34 billion) or more. A TypeScript service still on the old schema misreads their length:
+
+| Old service receives | Python and C# | TypeScript |
+| --- | --- | --- |
+| Quantity 2^42 + 5, then the SKU | Read the SKU | Rejects the message |
+| Quantity 2^62 + 5, then the SKU and warehouse | Read both | Returns an answer with both empty and no error |
+
+No old service can hold such a quantity: all three keep only the low 32 bits, here 5. The difference is that
+TypeScript can also lose other fields. The cause is protobufjs 7.6.6, the library version we pin. Version
+8.8.1 read the same number sizes correctly in a direct test. We kept 7.6.6 because the results above were
+measured with it.
+
+Two lessons follow. Update every TypeScript reader before any sender uses the larger values. And passing our
+migration checks does not prove a gradual rollout is safe, because they update all three services together.
+The other differences are in the [random-input guide](../random-inputs.md).
+
 ## What these results do not show
 
 - We wrote the cases, the expected answers and the checkers. They may share our mistakes.
@@ -65,6 +87,8 @@ A first run on a new machine will take longer.
 - The screening runs recorded a model file hash that matches no published file. The later locked run
   used the published file and got 8/8. The 11/15 has not been repeated with that file.
 - A person wrote the meaning of every change. We have not tested the model working it out by itself.
+- The random messages use the current schemas, not the ones each migration produces. They do not cover
+  Pub/Sub, or old and new services running together, apart from the wide-number inputs described above.
 - Confidence scores are the model's own guess. We have not checked them against results.
 
 ## Still to measure
@@ -81,6 +105,13 @@ A first run on a new machine will take longer.
 python3.13 run_benchmark.py --local-codegen --output patchgen/evidence/my-benchmark
 .venv/bin/python evaluation_report.py --benchmark patchgen/evidence/my-benchmark --output /tmp/my-results
 .venv/bin/python -m patchgen.analysis_corpus --output patchgen/evidence/my-corpus
+```
+
+For the random messages, build the services with `python3 run_local.py test`, then run this with seeds 21, 22
+and 23. It also checks the two TypeScript cases above.
+
+```sh
+.venv/bin/python -m random_inputs.check --seed 21 --count 50000 --relay-count 3000
 ```
 
 Add `--live` with one or more finished model runs to include model results. The raw model runs are kept locally
