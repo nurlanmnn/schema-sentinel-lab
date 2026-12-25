@@ -11,8 +11,9 @@ import time
 import unittest
 from unittest import mock
 from fastapi.testclient import TestClient
-from dashboard import evidence, runs
+from dashboard import evidence, rollout, runs
 from dashboard.app import create
+from mixed_versions import record
 from patchgen.review import export
 
 PATCH = '''diff --git a/runtimes/python/app.py b/runtimes/python/app.py
@@ -153,6 +154,40 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual([r['input'] for r in evidence.samples(self.root, report, 'speed')['rows']], [None, 31.0])
         (folder / 'csharp.json').write_text(json.dumps(dict(stdout='[]')))
         self.assertIsNone(evidence.samples(self.root, report, 'speed'))
+
+    def test_rollout_advice_needs_the_exact_tested_patch(self):
+        folder, path = self.root / 'suite/good', self.root / 'published.json'
+        detector = json.loads((folder / 'run/detector.json').read_text())
+        detector.update(source_revision='a' * 40, old_schema_sha256='old', new_schema_sha256='new')
+        (folder / 'run/detector.json').write_text(json.dumps(detector))
+        self.assertEqual(rollout.advice(folder, path), dict(status='untested'))  # no published file
+        wrong = dict(direction='new to old', message='5 reserved', payload='', outcome='wrong',
+                     expected=dict(fields=dict(sku='A'), in_stock=False), got=dict(fields=dict(sku='A'), in_stock=True))
+        item = dict(case='x', tested=record.describe(folder / 'run'), rollout='Readers first', effect='Why.', readings=dict(new=3, old=3),
+                    problems=[dict(wrong, runtime=runtime) for runtime in ('python', 'csharp')])
+        path.write_text(json.dumps([item]))
+        found = rollout.advice(folder, path)
+        self.assertEqual((found['status'], found['rollout'], found['wrong']), ('tested', 'Readers first', dict(new=0, old=2)))
+        self.assertEqual(found['mistakes'], [dict(reader='old', message='5 reserved', should='not in stock', said='in stock', runtimes=['python', 'csharp'])])
+        for damage in (dict(rollout='Unknown: control failed'), dict(readings=None), dict(problems=[dict(wrong, got=None, expected=dict())])):
+            path.write_text(json.dumps([dict(item, **damage)]))
+            self.assertEqual(rollout.advice(folder, path), dict(status='untested'), damage)
+        path.write_text(json.dumps([item]))
+        patch = folder / 'run/proposal/validated.patch'
+        patch.write_text(PATCH.replace('--- a/runtimes', 'index 1234567..89abcde 100644\n--- a/runtimes'))
+        self.assertEqual(rollout.advice(folder, path)['status'], 'tested')  # git writes these lines differently per clone
+        patch.write_text(PATCH.replace('108.0', '999.0'))
+        self.assertEqual(rollout.advice(folder, path), dict(status='other_patch', rollout='Readers first'))
+        item['tested']['new_schema'] = 'another'
+        path.write_text(json.dumps([item]))
+        self.assertEqual(rollout.advice(folder, path), dict(status='untested'))
+        patch.unlink()
+        self.assertIsNone(rollout.advice(folder, path))
+
+    def test_every_published_mistake_can_be_shown(self):
+        for item in record.load():
+            for row in rollout.mistakes(item['problems']):
+                self.assertNotEqual(row['should'], row['said'], (item['case'], row))
 
     def test_paths_hosts_and_other_sites_are_refused(self):
         for identity in ('../suite/good', '/etc', 'suite/good/run', ''):

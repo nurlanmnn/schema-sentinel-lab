@@ -3,6 +3,7 @@ import { labelOf, Skeleton } from './App'
 import { call, link, NAMES, RUNTIMES, type Choice, type Detail, type Review, type Runtime, type State, type Summary } from './api'
 import { FileDiff, Text } from './Diff'
 import { Lines } from './Lines'
+import { RolloutNote } from './RolloutNote'
 
 const query = (id: string) => '?id=' + encodeURIComponent(id)
 const EXTRA = { schema: 'Schema change', generated: 'Generated code', tests: 'Test changes', other: 'Other files' } as const
@@ -137,6 +138,7 @@ function Loaded({ change, next, onReview }: { change: Detail; next: Summary | nu
             <b>The meaning of {c.element.split('.').pop()} changed.</b> The comment said “{c.old_comment}” Now it says “{c.new_comment}”
           </div>
         ))}
+        {change.rollout && <RolloutNote rollout={change.rollout} />}
         {!change.eligible && (
           <div className="note bad">
             <b>{change.source === 'none' ? 'No patch was drafted, so this can only be rejected.' : 'This patch did not pass its checks, so it can only be rejected.'}</b>

@@ -62,4 +62,7 @@ It needs a finished benchmark folder. The first run also builds the old versions
 .venv/bin/python -m mixed_versions.check --benchmark patchgen/evidence/my-benchmark --output /tmp/mixed.json
 ```
 
-[mixed-versions.json](mixed-versions.json) lists every wrong answer behind the table.
+[mixed-versions.json](mixed-versions.json) lists every wrong answer behind the table and the patch each case was
+measured on. The [review dashboard](../patch-generation/dashboard.md) reads it. After a new measurement of all 20
+cases, add `--publish` to update it, then update the table above. An explanation is cleared if its
+result changed.

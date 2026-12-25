@@ -17,6 +17,7 @@ import threading
 import time
 
 from mixed_versions.cases import CASES, LOST, Reads, request
+from mixed_versions.record import describe, patch_key, publish
 from random_inputs.check import ROOT, RUNTIMES, ask, b64, command, same
 from testbed.pubsub.broker import create_server
 
@@ -25,6 +26,11 @@ BUILDS = Path(__file__).with_name('.builds')
 
 def git(*arguments, cwd=ROOT):
     return subprocess.run(['git', *arguments], cwd=cwd, capture_output=True, check=True).stdout
+
+
+def patched_as_recorded(root, tested):
+    """The services about to run must hold exactly the recorded patch, or the results would name the wrong one."""
+    return patch_key(git('diff', '--no-ext-diff', cwd=root)) == tested['patch']
 
 
 def build_old(revision):
@@ -175,13 +181,22 @@ def main():
     parser.add_argument('--benchmark', type=Path, required=True, help='finished run_benchmark.py output; supplies the new services')
     parser.add_argument('--case', choices=CASES, action='append', help='run only this case; repeatable')
     parser.add_argument('--output', type=Path, help='write every answer as JSON')
+    parser.add_argument('--publish', action='store_true', help='update docs/evaluation/mixed-versions.json, which the dashboard reads')
     args = parser.parse_args()
+    if args.publish and args.case:
+        parser.error('--publish needs all cases')
     cases = args.case or list(CASES)
     new_roots = {case: (args.benchmark / case / 'run/proposal/workspace').resolve() for case in cases}
     missing = [case for case, root in new_roots.items() if not (root / 'runtimes/typescript/dist').is_dir()]
     if missing:
         parser.error('no built services in the benchmark for: ' + ', '.join(missing))
     revisions = {case: git('rev-parse', 'HEAD', cwd=root).decode().strip() for case, root in new_roots.items()}
+    tested = {case: describe(args.benchmark / case / 'run') for case in cases}
+    for case, found in tested.items():
+        if found is None or found['old_revision'] != revisions[case]:
+            parser.error(f'{case} has no passing patch for the version it was built from')
+        if not patched_as_recorded(new_roots[case], found):
+            parser.error(f'the built services for {case} do not match its validated.patch')
     unique = sorted(set(revisions.values()))
     print(f'Preparing {len(unique)} old versions', flush=True)
     with ThreadPoolExecutor(3) as pool:
@@ -190,7 +205,7 @@ def main():
         results = list(pool.map(lambda case: run_case(case, old_roots[revisions[case]], new_roots[case]), cases))
     print(f"{'Case':28}{'New reads old':16}{'Old reads new':16}Rollout")
     for result in results:
-        result.update(old_revision=revisions[result['case']], rollout=advice(result))
+        result.update(tested=tested[result['case']], rollout=advice(result))
         if result['control_problems']:
             result['rollout'] = 'Unknown: control failed'
         verdicts = [result['directions'][key]['verdict'] for key in ('old to new', 'new to old')]
@@ -200,7 +215,12 @@ def main():
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(results, indent=2, ensure_ascii=False) + '\n', encoding='utf8')
-    return int(any(result['control_problems'] for result in results))
+    failed = any(result['control_problems'] for result in results)
+    if args.publish:
+        if failed:
+            parser.error('a control failed, so nothing was published')
+        publish(results)
+    return int(failed)
 
 
 if __name__ == '__main__':

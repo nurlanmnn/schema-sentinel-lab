@@ -1,9 +1,11 @@
 """Checks of the checker and of the published table. These need no built runtime."""
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest import mock
 
-from mixed_versions import cases, check
+from mixed_versions import cases, check, record
 from random_inputs.check import ROOT, RUNTIMES
 
 
@@ -57,6 +59,29 @@ class MixedVersionTests(unittest.TestCase):
         table = {row[0]: row[2:5] for row in rows if row[0] in cases.CASES}
         self.assertEqual(table, {r['case']: [r['new_reads_old'], r['old_reads_new'], r['rollout']] for r in recorded})
         self.assertEqual(set(table), set(cases.CASES))
+        self.assertEqual({row[0]: ''.join(row[5:]) for row in rows if row[0] in cases.CASES}, {r['case']: r['effect'] for r in recorded})
+
+    def test_publishing_drops_an_explanation_whose_result_changed(self):
+        row = dict(runtime='python', message='m', payload='', outcome='wrong', expected='a', got='b')
+
+        def result(old_reads_new, *rows):
+            return dict(case='x', tested={}, rollout='Readers first', control_problems=[],
+                        directions={'old to new': dict(verdict='works', rows=[]), 'new to old': dict(verdict=old_reads_new, rows=list(rows))})
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'published.json'
+            path.write_text(json.dumps([record.compact(result('breaks'), 'Why.')]))
+            record.publish([result('breaks')], path)
+            self.assertEqual(record.load(path)[0]['effect'], 'Why.')
+            for changed in (result('works'), result('breaks', row)):
+                path.write_text(json.dumps([record.compact(result('breaks'), 'Why.')]))
+                record.publish([changed], path)
+                self.assertEqual(record.load(path)[0]['effect'], '')
+
+    def test_services_must_hold_the_recorded_patch(self):
+        tested = dict(patch=record.patch_key(b'index 1..2\n+a\n'))
+        for raw, same in ((b'index 123..456\n+a\n', True), (b'index 1..2\n+b\n', False)):
+            with mock.patch.object(check, 'git', return_value=raw):
+                self.assertEqual(check.patched_as_recorded('root', tested), same)
 
 
 if __name__ == '__main__':

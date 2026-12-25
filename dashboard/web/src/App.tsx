@@ -64,7 +64,7 @@ export function App() {
   const id = route.id ?? flat.find((i) => i.review.outcome === 'pending')?.id ?? flat[0]?.id ?? null
   const matches = (item: Summary) =>
     (filter === 'all' || (filter === 'open') === (item.review.outcome === 'pending') || item.id === id) &&
-    `${item.case} ${item.title.before ?? ''} ${item.title.after ?? ''} ${item.label}`.toLowerCase().includes(search.trim().toLowerCase())
+    `${item.case} ${item.title.before ?? ''} ${item.title.after ?? ''} ${item.label} ${item.rollout?.status === 'tested' ? item.rollout.rollout : ''}`.toLowerCase().includes(search.trim().toLowerCase())
   const groups = ordered.map(([name, group]) => [name, group.filter(matches)] as const).filter(([, group]) => group.length)
   const open = flat.filter((i) => i.review.outcome === 'pending')
   const position = flat.findIndex((i) => i.id === id)
@@ -98,6 +98,7 @@ export function App() {
                   <li key={item.id}>
                     <a href={link(item.id)} aria-current={route.page === 'change' && item.id === id ? 'page' : undefined}>
                       <strong>{item.case.replace(STAMP, '')}</strong><span>{labelOf(item.label)}{STAMP.test(item.case) && `, ran at ${new Date(item.finished * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}</span><em>{progress(item)}</em>
+                      {item.rollout && <small>Rollout: {item.rollout.status === 'tested' ? item.rollout.rollout.toLowerCase() : 'not tested'}</small>}
                     </a>
                   </li>
                 ))}

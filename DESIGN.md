@@ -27,6 +27,7 @@ Names of changed fields are the largest text on the page.
 - Full strong color marks the exact changed words in code. Removed words are struck through.
 - A thin line is undecided, a thick line is approved, a dotted line is rejected.
 - Lists, forms and buttons stay standard. The lines are the only signature.
+- Rollout advice sits above the approvals. A problem is white on indigo, everything else is on pale indigo.
 - Motion shows a state change only, and is off when the system asks for reduced motion.
 - No cards inside cards, no labels above headings, no decorative icons or gradients.
 

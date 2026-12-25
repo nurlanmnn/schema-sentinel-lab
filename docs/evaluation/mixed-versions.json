@@ -1,58 +1,128 @@
 [
  {
   "case": "pubsub-rename",
-  "old_revision": "6ead28a89ed68a02fc3461bc124af84c7200f3b7",
+  "tested": {
+   "old_revision": "6ead28a89ed68a02fc3461bc124af84c7200f3b7",
+   "old_schema": "4220b72753e0d8d3b9a4e5685db3cd243a4db89446636c17ebef81b82d7c25d1",
+   "new_schema": "87b0ac8afff19c313625d7c3fe75fab3178c1fbe1ae94460e6c897a93da8abb6",
+   "patch": "aade1696cf8f560cbb6e10bad049137d11d314e4a7b371cfcbbd5dccd992c243"
+  },
   "rollout": "Any order",
   "new_reads_old": "works",
   "old_reads_new": "works",
+  "effect": "",
+  "readings": {
+   "new": 9,
+   "old": 9
+  },
   "problems": []
  },
  {
   "case": "pubsub-removal",
-  "old_revision": "6ead28a89ed68a02fc3461bc124af84c7200f3b7",
+  "tested": {
+   "old_revision": "6ead28a89ed68a02fc3461bc124af84c7200f3b7",
+   "old_schema": "4220b72753e0d8d3b9a4e5685db3cd243a4db89446636c17ebef81b82d7c25d1",
+   "new_schema": "16704bf1cafa25c444eaf22b67de84bd965c842439c1b27d66b9aaef2f695128",
+   "patch": "509b1c832909350d4571aec6a18060008c60d46bd53dd41452d9bb50064f28ed"
+  },
   "rollout": "Any order",
   "new_reads_old": "loses",
   "old_reads_new": "loses",
+  "effect": "New services drop the name and old ones see an empty one, as the migration intends.",
+  "readings": {
+   "new": 9,
+   "old": 9
+  },
   "problems": []
  },
  {
   "case": "pubsub-utf8",
-  "old_revision": "6ead28a89ed68a02fc3461bc124af84c7200f3b7",
+  "tested": {
+   "old_revision": "6ead28a89ed68a02fc3461bc124af84c7200f3b7",
+   "old_schema": "6d14192cea12b49c9041d09038f21901efc22274a74f288405e54e6f957db366",
+   "new_schema": "781968fc26ca15247f50e86e94cec788a3b76a6f35ff145ca51897e3453c1c36",
+   "patch": "b43c507915d7093657f68a856ffd2a24db657dfb1e138fdebaf754762b5b87b2"
+  },
   "rollout": "Any order",
   "new_reads_old": "works",
   "old_reads_new": "works",
+  "effect": "Our services only send valid text. Other bytes were not tried.",
+  "readings": {
+   "new": 9,
+   "old": 9
+  },
   "problems": []
  },
  {
   "case": "telemetry-rename",
-  "old_revision": "32e39a2fa9e6aeeab326afa6708868191785dad5",
+  "tested": {
+   "old_revision": "32e39a2fa9e6aeeab326afa6708868191785dad5",
+   "old_schema": "e3bd750f620e4d2ff57e6d206386f6e1bd3a7708bd6d624326dcba04c924bb2f",
+   "new_schema": "e1e6a4c21c22905b6cdbc3b08ad27489d58c29dec7f61c013bf991ac0f9db6a5",
+   "patch": "3678de47c365f1b18416a759d8d6020b8e6e14c4921ee718f65d7fe441aa7a9c"
+  },
   "rollout": "Any order",
   "new_reads_old": "works",
   "old_reads_new": "works",
+  "effect": "",
+  "readings": {
+   "new": 12,
+   "old": 12
+  },
   "problems": []
  },
  {
   "case": "telemetry-message-rename",
-  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "tested": {
+   "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+   "old_schema": "e3bd750f620e4d2ff57e6d206386f6e1bd3a7708bd6d624326dcba04c924bb2f",
+   "new_schema": "dd34f32ddd702ab16d5f46b0650afca8b68dfccf29745ecc362e8bc9abe3ee7b",
+   "patch": "36f8c00150c10ed3c58fe4f9394d3acc10625bef93ff47b72de2da4494bfc9c6"
+  },
   "rollout": "Any order",
   "new_reads_old": "works",
   "old_reads_new": "works",
+  "effect": "",
+  "readings": {
+   "new": 12,
+   "old": 12
+  },
   "problems": []
  },
  {
   "case": "telemetry-json-key",
-  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "tested": {
+   "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+   "old_schema": "e3bd750f620e4d2ff57e6d206386f6e1bd3a7708bd6d624326dcba04c924bb2f",
+   "new_schema": "e26a160dc85ebf88ac686c76d4be241faea24e63ec21877821ec592b3c4638e3",
+   "patch": "d0ff73b57eb7bfe51f57561d36f9129313bb8daafd09bbc1d7a083a0e45c7281"
+  },
   "rollout": "Any order",
   "new_reads_old": "works",
   "old_reads_new": "works",
+  "effect": "Only the JSON name changes, and these messages are not JSON.",
+  "readings": {
+   "new": 12,
+   "old": 12
+  },
   "problems": []
  },
  {
   "case": "telemetry-precision",
-  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "tested": {
+   "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+   "old_schema": "e3bd750f620e4d2ff57e6d206386f6e1bd3a7708bd6d624326dcba04c924bb2f",
+   "new_schema": "947f19d616a50f7dbdb6f439365cbb01e9099b3fecbc840e265cf20a532f6566",
+   "patch": "48f99fd41c57619d7e18cab5ef83bc8985e67f66b5903b0957faacee8150f0af"
+  },
   "rollout": "Not gradually",
   "new_reads_old": "breaks",
   "old_reads_new": "breaks",
+  "effect": "Every speed reads as 0, so nothing is ever speeding.",
+  "readings": {
+   "new": 12,
+   "old": 12
+  },
   "problems": [
    {
     "direction": "old to new",
@@ -436,10 +506,20 @@
  },
  {
   "case": "telemetry-units",
-  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "tested": {
+   "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+   "old_schema": "e3bd750f620e4d2ff57e6d206386f6e1bd3a7708bd6d624326dcba04c924bb2f",
+   "new_schema": "858ff2a455dd02877212827e95535d6c127c647e4f95f842809eeb1eb4cd19c5",
+   "patch": "06e4db1a61b90384319283191c3cb6c8859b40a9a9d2a73191d5e3537d0f1b42"
+  },
   "rollout": "Not gradually",
   "new_reads_old": "breaks",
   "old_reads_new": "breaks",
+  "effect": "Speeds are wrong by 3.6 times. New services miss speeding; old ones report it falsely.",
+  "readings": {
+   "new": 12,
+   "old": 12
+  },
   "problems": [
    {
     "direction": "old to new",
@@ -823,10 +903,20 @@
  },
  {
   "case": "telemetry-quantized",
-  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "tested": {
+   "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+   "old_schema": "e3bd750f620e4d2ff57e6d206386f6e1bd3a7708bd6d624326dcba04c924bb2f",
+   "new_schema": "9f9957464b5023a2d8f0fa3d1985023c1cddfeb7b11cd8d7c1fe4ba80cdfaf6b",
+   "patch": "2242d8dfe7de83d108b446f1810d607ec8302381a47657a445e2642373e09eac"
+  },
   "rollout": "Not gradually",
   "new_reads_old": "breaks",
   "old_reads_new": "breaks",
+  "effect": "Every speed reads as 0, so nothing is ever speeding.",
+  "readings": {
+   "new": 12,
+   "old": 12
+  },
   "problems": [
    {
     "direction": "old to new",
@@ -1210,10 +1300,20 @@
  },
  {
   "case": "telemetry-tag-move",
-  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "tested": {
+   "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+   "old_schema": "e3bd750f620e4d2ff57e6d206386f6e1bd3a7708bd6d624326dcba04c924bb2f",
+   "new_schema": "2871fab27da2e2d92822579298b779f194d655cc236e21ea43459cea18bb1a35",
+   "patch": "f33657aa97d8184ec1ffa278be6f688bc8c1df946c90ed888f2c21bad7481244"
+  },
   "rollout": "Not gradually",
   "new_reads_old": "breaks",
   "old_reads_new": "breaks",
+  "effect": "Every speed reads as 0, so nothing is ever speeding.",
+  "readings": {
+   "new": 12,
+   "old": 12
+  },
   "problems": [
    {
     "direction": "old to new",
@@ -1597,10 +1697,20 @@
  },
  {
   "case": "inventory-width",
-  "old_revision": "91072d89eb9add6b851a19ac80309a368d671781",
+  "tested": {
+   "old_revision": "91072d89eb9add6b851a19ac80309a368d671781",
+   "old_schema": "1dbf5e94fc83ff2a44b52fc4767d46d1617c23a87387651b3f19e8b231afc328",
+   "new_schema": "d868049b9de1b1ef2015ca13170ed7872ffd57251e82847ca014f026766df774",
+   "patch": "e47490c806721e48cc0285c19b8082420fb11b8d93e658f13a78e1199f0cf253"
+  },
   "rollout": "Readers first",
   "new_reads_old": "works",
   "old_reads_new": "breaks",
+  "effect": "Old services cut large quantities down to 32 bits. TypeScript also rejects some.",
+  "readings": {
+   "new": 15,
+   "old": 27
+  },
   "problems": [
    {
     "direction": "new to old",
@@ -1774,10 +1884,20 @@
  },
  {
   "case": "inventory-zigzag",
-  "old_revision": "91072d89eb9add6b851a19ac80309a368d671781",
+  "tested": {
+   "old_revision": "91072d89eb9add6b851a19ac80309a368d671781",
+   "old_schema": "1dbf5e94fc83ff2a44b52fc4767d46d1617c23a87387651b3f19e8b231afc328",
+   "new_schema": "36f5b10d92ce56d9732bd03f265b34685b04aa1d83cdd83b8a5cc78d3b280846",
+   "patch": "5fb9060bab4b6fb537bcae4a2a1e81935a214ce4ebef262b93d3266a0cc33ee4"
+  },
   "rollout": "Not gradually",
   "new_reads_old": "breaks",
   "old_reads_new": "breaks",
+  "effect": "Quantities are scrambled: 42 reads as 21 one way and 84 the other.",
+  "readings": {
+   "new": 15,
+   "old": 15
+  },
   "problems": [
    {
     "direction": "old to new",
@@ -2287,10 +2407,20 @@
  },
  {
   "case": "inventory-stock-release",
-  "old_revision": "d4a3e66888e8e6a17a1cbc49b48234ba92e9d86e",
+  "tested": {
+   "old_revision": "d4a3e66888e8e6a17a1cbc49b48234ba92e9d86e",
+   "old_schema": "37402103a98fc22cd1f7fd98ae0b78ada7ab648e685bf32e28a2fa6d683e359f",
+   "new_schema": "69a2e290a75a22df1de21108f037fa89fd3e1387704b54f67b0e4c78e05d19a1",
+   "patch": "8c7484de18c8162e3f574e819161f8f0caec3a2cdeb52eedd7b0a68ae4c7d530"
+  },
   "rollout": "Readers first",
   "new_reads_old": "works",
   "old_reads_new": "breaks",
+  "effect": "Old services do not know \"released\" and call the item unavailable.",
+  "readings": {
+   "new": 6,
+   "old": 9
+  },
   "problems": [
    {
     "direction": "new to old",
@@ -2359,10 +2489,20 @@
  },
  {
   "case": "inventory-presence",
-  "old_revision": "d4a3e66888e8e6a17a1cbc49b48234ba92e9d86e",
+  "tested": {
+   "old_revision": "d4a3e66888e8e6a17a1cbc49b48234ba92e9d86e",
+   "old_schema": "37402103a98fc22cd1f7fd98ae0b78ada7ab648e685bf32e28a2fa6d683e359f",
+   "new_schema": "0b3e4bf3673393626614a346782482c315f07f781fdafa12c8fb7bfda1aa3a22",
+   "patch": "f70515a28afdab93fb0eccc1bd755013f5c7f1a0e16d910a0b836bedf09db0dc"
+  },
   "rollout": "Not gradually",
   "new_reads_old": "breaks",
   "old_reads_new": "breaks",
+  "effect": "Zero and \"unknown\" are confused, each way.",
+  "readings": {
+   "new": 9,
+   "old": 12
+  },
   "problems": [
    {
     "direction": "old to new",
@@ -2476,18 +2616,38 @@
  },
  {
   "case": "inventory-labels",
-  "old_revision": "b18692397beb3550917ee7e9ba3456da73bf21ef",
+  "tested": {
+   "old_revision": "b18692397beb3550917ee7e9ba3456da73bf21ef",
+   "old_schema": "0de88c11b246a4da4a234e44c13242b5f80669e64c73a14dfe47a0962c278148",
+   "new_schema": "79f82d216867d9cd3ef35aa82165c763cb7c467fd3e2b9b6d01f69f84cc692f2",
+   "patch": "dbd435fc5bf6c16fa6cb49ccb35c1ecbfe57da5f4984d0a64b0811a27e85b323"
+  },
   "rollout": "Any order",
   "new_reads_old": "loses",
   "old_reads_new": "works",
+  "effect": "New services keep only the last label, as the migration intends.",
+  "readings": {
+   "new": 9,
+   "old": 6
+  },
   "problems": []
  },
  {
   "case": "inventory-reservation",
-  "old_revision": "d4a3e66888e8e6a17a1cbc49b48234ba92e9d86e",
+  "tested": {
+   "old_revision": "d4a3e66888e8e6a17a1cbc49b48234ba92e9d86e",
+   "old_schema": "37402103a98fc22cd1f7fd98ae0b78ada7ab648e685bf32e28a2fa6d683e359f",
+   "new_schema": "0389019da074d3143d1f2e93e33c67233cc788f75366613517ef10553947e07b",
+   "patch": "e4ae0fa525bf50b12769f80d8cd05980005f492a5f421c2dd0bb9d0aff71d77d"
+  },
   "rollout": "Readers first",
   "new_reads_old": "works",
   "old_reads_new": "breaks",
+  "effect": "Old services ignore the hold and call a fully reserved item available.",
+  "readings": {
+   "new": 3,
+   "old": 12
+  },
   "problems": [
    {
     "direction": "new to old",
@@ -2619,26 +2779,56 @@
  },
  {
   "case": "inventory-state-rename",
-  "old_revision": "d7efa49f9f95da951bc4b7bdd0ca4454f6a41afd",
+  "tested": {
+   "old_revision": "d7efa49f9f95da951bc4b7bdd0ca4454f6a41afd",
+   "old_schema": "0de88c11b246a4da4a234e44c13242b5f80669e64c73a14dfe47a0962c278148",
+   "new_schema": "c4544466c33ed0eb4f262696bf4e0ec4df27014c5a601fc67af94234739bd2f0",
+   "patch": "e5ecd08e0da6650674ef78c359c62b6f060e88e3b8fb36a5040d6976809a440f"
+  },
   "rollout": "Any order",
   "new_reads_old": "works",
   "old_reads_new": "works",
+  "effect": "",
+  "readings": {
+   "new": 6,
+   "old": 6
+  },
   "problems": []
  },
  {
   "case": "inventory-packed-bins",
-  "old_revision": "ba9ebb103102b1c513091e083ab8149eeb4460dd",
+  "tested": {
+   "old_revision": "ba9ebb103102b1c513091e083ab8149eeb4460dd",
+   "old_schema": "c0666a2027d414720afe714a2001ff518d3c387322d864491c35b48a4fcccdf5",
+   "new_schema": "98d4d4776c65540ea307318cbd09da622ef71ccd8750644046ad6d045b768067",
+   "patch": "616ab0be896d4bbb9aedd5ddaec708426dbeb6620a007b69e261b79d028790f6"
+  },
   "rollout": "Any order",
   "new_reads_old": "works",
   "old_reads_new": "works",
+  "effect": "All three accept both list formats.",
+  "readings": {
+   "new": 24,
+   "old": 15
+  },
   "problems": []
  },
  {
   "case": "inventory-routing-oneof",
-  "old_revision": "1b96fa988852e92bb06e4661091215b61bf31382",
+  "tested": {
+   "old_revision": "1b96fa988852e92bb06e4661091215b61bf31382",
+   "old_schema": "f2f9881538c5b9c559116a3c0f0f9faac2e1f1222d4dd34a9d62151fe2fdfccc",
+   "new_schema": "83b05281b404d5d2888c8cf268ad395ffcefeea36e6746b766c19f218f7dca0c",
+   "patch": "f2043c7a596f77470c2fa0566206074c5ad5deb1d8902ed1e040884b20ddc867"
+  },
   "rollout": "Senders first",
   "new_reads_old": "breaks",
   "old_reads_new": "works",
+  "effect": "If an old message sets both destinations, TypeScript shows both while Python and C# keep the last.",
+  "readings": {
+   "new": 12,
+   "old": 9
+  },
   "problems": [
    {
     "direction": "old to new",
@@ -2669,10 +2859,20 @@
  },
  {
   "case": "inventory-state-retirement",
-  "old_revision": "d7efa49f9f95da951bc4b7bdd0ca4454f6a41afd",
+  "tested": {
+   "old_revision": "d7efa49f9f95da951bc4b7bdd0ca4454f6a41afd",
+   "old_schema": "0de88c11b246a4da4a234e44c13242b5f80669e64c73a14dfe47a0962c278148",
+   "new_schema": "dfc25d09dcdf20bc03d7571918420b98d7842f048ee7f8a7033dda588a851310",
+   "patch": "c2384064dae96a3453799f034ae464f7e4e2c954ab6addfeabc15d4733aec353"
+  },
   "rollout": "Any order",
   "new_reads_old": "loses",
   "old_reads_new": "works",
+  "effect": "New services show a quarantined item as UNKNOWN. It still counts as unavailable.",
+  "readings": {
+   "new": 6,
+   "old": 3
+  },
   "problems": []
  }
 ]

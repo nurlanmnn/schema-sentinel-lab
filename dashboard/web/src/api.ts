@@ -5,10 +5,17 @@ export const NAMES: Record<Runtime, string> = { python: 'Python', typescript: 'T
 export type State = 'passed' | 'failed' | 'not_run' | 'none'
 export type Choice = { decision: 'approve' | 'reject'; reviewer: string; reason: string; at: string }
 export type Review = { outcome: 'pending' | 'approved' | 'rejected'; stale: boolean; runtimes: Partial<Record<Runtime, Choice>>; active_seconds: number; history: unknown[] }
+export type Order = 'Any order' | 'Readers first' | 'Senders first' | 'Not gradually'
+export type Rollout =
+  | { status: 'untested' } | { status: 'other_patch'; rollout: Order }
+  | {
+    status: 'tested'; rollout: Order; effect: string; readings: Record<'new' | 'old', number>; wrong: Record<'new' | 'old', number>
+    mistakes: { reader: 'new' | 'old'; message: string; should: string; said: string; runtimes: Runtime[] }[]
+  }
 export type Summary = {
   id: string; suite: string; case: string; finished: number; title: { before: string | null; after: string | null }
   category: string | null; label: string; meaning_flagged: boolean; validation: string; source: 'model' | 'recipe' | 'none'
-  eligible: boolean; evidence: string | null; review: Review
+  eligible: boolean; evidence: string | null; review: Review; rollout: Rollout | null
 }
 export type Line = { kind: 'same' | 'add' | 'del' | 'gap'; old?: number; new?: number; text: string; parts?: [string, boolean][] }
 export type PatchFile = { path: string; added: number; removed: number; lines: Line[]; marks: { before: string; after: string; line: number }[] }

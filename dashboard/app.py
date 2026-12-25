@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from dashboard import decisions, evidence
+from dashboard import decisions, evidence, rollout
 from dashboard.runs import Busy, Runner
 import run_demo
 
@@ -56,7 +56,8 @@ def create(root, web=WEB):
 
     def with_review(item, folder):
         record = decisions.load(root, item['id'], folder)
-        return dict(item, eligible=decisions.eligible(folder), evidence=decisions.manifest_digest(folder), review=record)
+        return dict(item, eligible=decisions.eligible(folder), evidence=decisions.manifest_digest(folder), review=record,
+                    rollout=rollout.advice(folder))
 
     @app.get('/api/changes')
     def changes():

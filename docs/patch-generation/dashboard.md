@@ -33,6 +33,11 @@ when the log shows the launcher moved on to the next step. Checks that were neve
 "Show nearby lines" adds the unchanged lines around an edit. Generated code is under the three
 languages.
 
+Above the approvals, the page shows how to roll the change out: any order, readers first, senders first, or not
+gradually. The advice comes from [measured results](../evaluation/mixed-versions.md), never from the schema or the
+label. It appears only when this exact patch was tested. Any other patch says "Rollout not tested". The advice does
+not block an approval.
+
 "Start a run" runs `run_demo.py` with a fixed recipe, one at a time, on ports 8000 to 8002.
 It never calls the AI model.
 
