@@ -28,6 +28,10 @@ changes by itself. We recommend a limited pilot only after the held-out test is 
 - **A missed line can stay hidden.** This matters most for code that finds fields by text or reflection.
 - **The description can be wrong.** The tool follows what the person writes. A wrong conversion factor gives
   a wrong patch, and it can pass if the checks repeat the same mistake.
+- **Old and new services can lose data while they run side by side.** Our checks update all services together, so
+  they do not test a gradual rollout. We found one real case: after a number field is widened, a TypeScript service
+  that has not been updated can drop other fields from a message without any error. The
+  [evaluation report](evaluation-report.md) has the details.
 - **Our testbed is small.** It has three simple services and public, made-up data. Real systems are larger, use more
   languages and may have hand-written structures, which we have not tested.
 - **Small samples.** We have 8 development cases and 15 further attempts. We cannot state a reliable success rate.
@@ -41,9 +45,11 @@ changes by itself. We recommend a limited pilot only after the held-out test is 
    and a check that messages keep their meaning between systems.
 3. **A written meaning for each change.** The person who changes the schema should state units, defaults and treatment of
    old data. This helps engineers even without the tool.
-4. **A pilot that measures people.** Compare review time with doing the same change by hand. We have not measured this,
+4. **A rollout order for each change.** When a number field is widened, update every service that reads it before any
+   service sends the larger values. Other kinds of change may need a different order, so test old and new versions together first.
+5. **A pilot that measures people.** Compare review time with doing the same change by hand. We have not measured this,
    so we cannot yet say how much time the tool saves.
-5. **A security review.** The tool builds and runs generated code. Our separate working copy protects the source files,
+6. **A security review.** The tool builds and runs generated code. Our separate working copy protects the source files,
    but it is not a security sandbox.
 
 ## Before this memo is final
