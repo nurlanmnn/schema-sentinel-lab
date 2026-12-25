@@ -15,3 +15,6 @@ patchgen/evidence/
 
 # Pinned local code-generation executables and installed packages.
 .tools/
+
+# Old service versions built by the mixed-version check.
+mixed_versions/.builds/

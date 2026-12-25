@@ -1,0 +1,2678 @@
+[
+ {
+  "case": "pubsub-rename",
+  "old_revision": "6ead28a89ed68a02fc3461bc124af84c7200f3b7",
+  "rollout": "Any order",
+  "new_reads_old": "works",
+  "old_reads_new": "works",
+  "problems": []
+ },
+ {
+  "case": "pubsub-removal",
+  "old_revision": "6ead28a89ed68a02fc3461bc124af84c7200f3b7",
+  "rollout": "Any order",
+  "new_reads_old": "loses",
+  "old_reads_new": "loses",
+  "problems": []
+ },
+ {
+  "case": "pubsub-utf8",
+  "old_revision": "6ead28a89ed68a02fc3461bc124af84c7200f3b7",
+  "rollout": "Any order",
+  "new_reads_old": "works",
+  "old_reads_new": "works",
+  "problems": []
+ },
+ {
+  "case": "telemetry-rename",
+  "old_revision": "32e39a2fa9e6aeeab326afa6708868191785dad5",
+  "rollout": "Any order",
+  "new_reads_old": "works",
+  "old_reads_new": "works",
+  "problems": []
+ },
+ {
+  "case": "telemetry-message-rename",
+  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "rollout": "Any order",
+  "new_reads_old": "works",
+  "old_reads_new": "works",
+  "problems": []
+ },
+ {
+  "case": "telemetry-json-key",
+  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "rollout": "Any order",
+  "new_reads_old": "works",
+  "old_reads_new": "works",
+  "problems": []
+ },
+ {
+  "case": "telemetry-precision",
+  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "rollout": "Not gradually",
+  "new_reads_old": "breaks",
+  "old_reads_new": "breaks",
+  "problems": [
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b150000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b150000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b150000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b110000000000002940",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b110000000000003e40",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b110000000000803e40",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b110000000000002940",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b110000000000003e40",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b110000000000803e40",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b110000000000002940",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b110000000000003e40",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b110000000000803e40",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   }
+  ]
+ },
+ {
+  "case": "telemetry-units",
+  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "rollout": "Not gradually",
+  "new_reads_old": "breaks",
+  "old_reads_new": "breaks",
+  "problems": [
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 45.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 12.5
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 108.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 30.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b150000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 109.80000305175781
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 30.5
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 45.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 12.5
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 108.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 30
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b150000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 109.80000305175781
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 30.5
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 45.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 12.5
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 108.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 30
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b150000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 109.80000305175781
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_kph": 30.5
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500003442",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 45.0
+     },
+     "speeding": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000d842",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 108.0
+     },
+     "speeding": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b159a99db42",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 109.80000305175781
+     },
+     "speeding": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500003442",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 45
+     },
+     "speeding": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000d842",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 108
+     },
+     "speeding": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b159a99db42",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 109.80000305175781
+     },
+     "speeding": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500003442",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 45
+     },
+     "speeding": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000d842",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 108
+     },
+     "speeding": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b159a99db42",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 109.8
+     },
+     "speeding": true
+    }
+   }
+  ]
+ },
+ {
+  "case": "telemetry-quantized",
+  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "rollout": "Not gradually",
+  "new_reads_old": "breaks",
+  "old_reads_new": "breaks",
+  "problems": [
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "12.0 m/s",
+    "payload": "0a05747275636b1500004041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "31.0 m/s",
+    "payload": "0a05747275636b150000f841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 31
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "12.0 m/s",
+    "payload": "0a05747275636b1500004041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "31.0 m/s",
+    "payload": "0a05747275636b150000f841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 31
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "12.0 m/s",
+    "payload": "0a05747275636b1500004041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "31.0 m/s",
+    "payload": "0a05747275636b150000f841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 31
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "12.0 m/s",
+    "payload": "0a05747275636b100c",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b101e",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "31.0 m/s",
+    "payload": "0a05747275636b101f",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 31.0
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "12.0 m/s",
+    "payload": "0a05747275636b100c",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b101e",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "31.0 m/s",
+    "payload": "0a05747275636b101f",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 31.0
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "12.0 m/s",
+    "payload": "0a05747275636b100c",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b101e",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "31.0 m/s",
+    "payload": "0a05747275636b101f",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 31.0
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   }
+  ]
+ },
+ {
+  "case": "telemetry-tag-move",
+  "old_revision": "665e06e11f912e592f39966443fc7c06f8b3b9ac",
+  "rollout": "Not gradually",
+  "new_reads_old": "breaks",
+  "old_reads_new": "breaks",
+  "problems": [
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b150000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b150000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b1500004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b150000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b150000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b3d00004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b3d0000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b3d0000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0.0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b3d00004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b3d0000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b3d0000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "12.5 m/s",
+    "payload": "0a05747275636b3d00004841",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 12.5
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "30.0 m/s",
+    "payload": "0a05747275636b3d0000f041",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.0
+     },
+     "speeding": false
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "30.5 m/s",
+    "payload": "0a05747275636b3d0000f441",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 30.5
+     },
+     "speeding": true
+    },
+    "got": {
+     "fields": {
+      "vehicle_id": "truck",
+      "speed_mps": 0
+     },
+     "speeding": false
+    }
+   }
+  ]
+ },
+ {
+  "case": "inventory-width",
+  "old_revision": "91072d89eb9add6b851a19ac80309a368d671781",
+  "rollout": "Readers first",
+  "new_reads_old": "works",
+  "old_reads_new": "breaks",
+  "problems": [
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "quantity 2147483648",
+    "payload": "0a0141108080808008",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-2147483648"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "quantity 4398046511109",
+    "payload": "0a01411085808080808001",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "quantity 4611686018427387909",
+    "payload": "0a014110858080808080808040",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "quantity -2147483649",
+    "payload": "0a014110fffffffff7ffffffff01",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2147483647"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "quantity 2147483648",
+    "payload": "0a0141108080808008",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-2147483648"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "quantity 4398046511109",
+    "payload": "0a01411085808080808001",
+    "outcome": "rejected",
+    "expected": "cannot be shown",
+    "got": "rejected"
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "quantity 4611686018427387909",
+    "payload": "0a014110858080808080808040",
+    "outcome": "rejected",
+    "expected": "cannot be shown",
+    "got": "rejected"
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "quantity -2147483649",
+    "payload": "0a014110fffffffff7ffffffff01",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2147483647"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "quantity 2147483648",
+    "payload": "0a0141108080808008",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-2147483648"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "quantity 4398046511109",
+    "payload": "0a01411085808080808001",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "quantity 4611686018427387909",
+    "payload": "0a014110858080808080808040",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "quantity -2147483649",
+    "payload": "0a014110fffffffff7ffffffff01",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2147483647"
+     },
+     "in_stock": true
+    }
+   }
+  ]
+ },
+ {
+  "case": "inventory-zigzag",
+  "old_revision": "91072d89eb9add6b851a19ac80309a368d671781",
+  "rollout": "Not gradually",
+  "new_reads_old": "breaks",
+  "old_reads_new": "breaks",
+  "problems": [
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "quantity 1",
+    "payload": "0a01411001",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "quantity -1",
+    "payload": "0a014110ffffffffffffffffff01",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-2147483648"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "quantity 42",
+    "payload": "0a0141102a",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "42"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "21"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "quantity 2147483647",
+    "payload": "0a014110ffffffff07",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2147483647"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1073741824"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "quantity 1",
+    "payload": "0a01411001",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "quantity -1",
+    "payload": "0a014110ffffffffffffffffff01",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-2147483648"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "quantity 42",
+    "payload": "0a0141102a",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "42"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "21"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "quantity 2147483647",
+    "payload": "0a014110ffffffff07",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2147483647"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1073741824"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "quantity 1",
+    "payload": "0a01411001",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "quantity -1",
+    "payload": "0a014110ffffffffffffffffff01",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-2147483648"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "quantity 42",
+    "payload": "0a0141102a",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "42"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "21"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "quantity 2147483647",
+    "payload": "0a014110ffffffff07",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2147483647"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1073741824"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "quantity 1",
+    "payload": "0a01411002",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "quantity -1",
+    "payload": "0a01411001",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "quantity 42",
+    "payload": "0a01411054",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "42"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "84"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "quantity 2147483647",
+    "payload": "0a014110feffffff0f",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2147483647"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-2"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "quantity 1",
+    "payload": "0a01411002",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "quantity -1",
+    "payload": "0a01411001",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "quantity 42",
+    "payload": "0a01411054",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "42"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "84"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "quantity 2147483647",
+    "payload": "0a014110feffffff0f",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2147483647"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-2"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "quantity 1",
+    "payload": "0a01411002",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "quantity -1",
+    "payload": "0a01411001",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-1"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "quantity 42",
+    "payload": "0a01411054",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "42"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "84"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "quantity 2147483647",
+    "payload": "0a014110feffffff0f",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "2147483647"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "-2"
+     },
+     "in_stock": false
+    }
+   }
+  ]
+ },
+ {
+  "case": "inventory-stock-release",
+  "old_revision": "d4a3e66888e8e6a17a1cbc49b48234ba92e9d86e",
+  "rollout": "Readers first",
+  "new_reads_old": "works",
+  "old_reads_new": "breaks",
+  "problems": [
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "released",
+    "payload": "0a014110011802",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "released",
+    "payload": "0a014110011802",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "released",
+    "payload": "0a014110011802",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1"
+     },
+     "in_stock": false
+    }
+   }
+  ]
+ },
+ {
+  "case": "inventory-presence",
+  "old_revision": "d4a3e66888e8e6a17a1cbc49b48234ba92e9d86e",
+  "rollout": "Not gradually",
+  "new_reads_old": "breaks",
+  "old_reads_new": "breaks",
+  "problems": [
+   {
+    "direction": "old to new",
+    "runtime": "python",
+    "message": "quantity 0",
+    "payload": "0a0141",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "0"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": null
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "quantity 0",
+    "payload": "0a0141",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "0"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": null
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "old to new",
+    "runtime": "csharp",
+    "message": "quantity 0",
+    "payload": "0a0141",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "0"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": null
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "quantity unknown",
+    "payload": "0a0141",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "0"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "quantity unknown",
+    "payload": "0a0141",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "0"
+     },
+     "in_stock": false
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "quantity unknown",
+    "payload": "0a0141",
+    "outcome": "wrong",
+    "expected": "cannot be shown",
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "0"
+     },
+     "in_stock": false
+    }
+   }
+  ]
+ },
+ {
+  "case": "inventory-labels",
+  "old_revision": "b18692397beb3550917ee7e9ba3456da73bf21ef",
+  "rollout": "Any order",
+  "new_reads_old": "loses",
+  "old_reads_new": "works",
+  "problems": []
+ },
+ {
+  "case": "inventory-reservation",
+  "old_revision": "d4a3e66888e8e6a17a1cbc49b48234ba92e9d86e",
+  "rollout": "Readers first",
+  "new_reads_old": "works",
+  "old_reads_new": "breaks",
+  "problems": [
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "5 in stock, 5 reserved",
+    "payload": "0a014110052805",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "python",
+    "message": "5 in stock, 6 reserved",
+    "payload": "0a014110052806",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "5 in stock, 5 reserved",
+    "payload": "0a014110052805",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "typescript",
+    "message": "5 in stock, 6 reserved",
+    "payload": "0a014110052806",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "5 in stock, 5 reserved",
+    "payload": "0a014110052805",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": true
+    }
+   },
+   {
+    "direction": "new to old",
+    "runtime": "csharp",
+    "message": "5 in stock, 6 reserved",
+    "payload": "0a014110052806",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": false
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "5"
+     },
+     "in_stock": true
+    }
+   }
+  ]
+ },
+ {
+  "case": "inventory-state-rename",
+  "old_revision": "d7efa49f9f95da951bc4b7bdd0ca4454f6a41afd",
+  "rollout": "Any order",
+  "new_reads_old": "works",
+  "old_reads_new": "works",
+  "problems": []
+ },
+ {
+  "case": "inventory-packed-bins",
+  "old_revision": "ba9ebb103102b1c513091e083ab8149eeb4460dd",
+  "rollout": "Any order",
+  "new_reads_old": "works",
+  "old_reads_new": "works",
+  "problems": []
+ },
+ {
+  "case": "inventory-routing-oneof",
+  "old_revision": "1b96fa988852e92bb06e4661091215b61bf31382",
+  "rollout": "Senders first",
+  "new_reads_old": "breaks",
+  "old_reads_new": "works",
+  "problems": [
+   {
+    "direction": "old to new",
+    "runtime": "typescript",
+    "message": "both destinations",
+    "payload": "0a014110013a056e6f7274684206646f636b2d37",
+    "outcome": "wrong",
+    "expected": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1",
+      "warehouse": "",
+      "drop_zone": "dock-7"
+     },
+     "in_stock": true
+    },
+    "got": {
+     "fields": {
+      "sku": "A",
+      "quantity": "1",
+      "warehouse": "north",
+      "drop_zone": "dock-7"
+     },
+     "in_stock": true
+    }
+   }
+  ]
+ },
+ {
+  "case": "inventory-state-retirement",
+  "old_revision": "d7efa49f9f95da951bc4b7bdd0ca4454f6a41afd",
+  "rollout": "Any order",
+  "new_reads_old": "loses",
+  "old_reads_new": "works",
+  "problems": []
+ }
+]

@@ -59,6 +59,10 @@ def float32(value):
     return struct.unpack('<f', struct.pack('<f', value))[0]
 
 
+class Exact(float):
+    """An expected number that must match to the last digit, for fields that are not 32-bit floats."""
+
+
 def text(rng, limit=40):
     kind = rng.random()
     if kind < 0.1:
@@ -155,9 +159,9 @@ def command(runtime, *arguments):
             'csharp': ['dotnet', 'runtimes/csharp/bin/Release/net8.0/CsharpApp.dll']}[runtime] + list(arguments)
 
 
-def ask(runtime, flag, requests):
+def ask(runtime, flag, requests, root=ROOT):
     """Run one runtime on a batch. Returns its answers, or raises with its error text."""
-    process = subprocess.run(command(runtime, flag), cwd=ROOT, input=json.dumps(requests).encode(), capture_output=True, timeout=120)
+    process = subprocess.run(command(runtime, flag), cwd=root, env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1'), input=json.dumps(requests).encode(), capture_output=True, timeout=120)
     if process.returncode:
         raise RuntimeError((process.stderr.decode('utf8', 'replace').strip() or f'exit {process.returncode}')[-1500:])
     return json.loads(process.stdout.decode('utf8'))
@@ -169,6 +173,8 @@ def same(got, want):
         return isinstance(got, dict) and got.keys() == want.keys() and all(same(got[k], want[k]) for k in want)
     if isinstance(want, list):
         return isinstance(got, list) and len(got) == len(want) and all(map(same, got, want))
+    if isinstance(want, Exact):
+        return type(got) in (int, float) and got == want
     if isinstance(want, float):
         # C# prints the shortest text for a 32-bit float (54.4) and the others print all its digits.
         try:
@@ -207,7 +213,13 @@ KNOWN = (
     ('int32 number stored in 7 bytes, as an int64 sender would for 2^42+5', '--inventory',
      dict(INVENTORY, payload=b64(int_field(2, (1 << 42) + 5) + text_field(1, 'tank'))),
      ({'sku': 'tank', 'quantity': '5', 'in_stock': True}, 'rejected', {'sku': 'tank', 'quantity': '5', 'in_stock': True})),
-    ('the same in 9 bytes, for 2^62+5', '--inventory',
+    ('a quarantined item with a quantity in 8 bytes, fields in the usual order', '--inventory',
+     dict(INVENTORY, include_state=True, payload=b64(text_field(1, 'tank') + int_field(2, (1 << 49) + 67) + int_field(3, 1)
+                                                     + text_field(4, 'x') + text_field(7, 'zone B'))),
+     ({'sku': 'tank', 'quantity': '67', 'state_label': 'QUARANTINED', 'in_stock': False},
+      {'sku': 'tank', 'quantity': '67', 'state_label': 'UNSPECIFIED', 'in_stock': True},
+      {'sku': 'tank', 'quantity': '67', 'state_label': 'QUARANTINED', 'in_stock': False})),
+    ('int32 number stored in 9 bytes, for 2^62+5', '--inventory',
      dict(INVENTORY, payload=b64(int_field(2, (1 << 62) + 5) + text_field(1, 'tank') + text_field(7, 'north'))),
      ({'sku': 'tank', 'quantity': '5', 'in_stock': True}, {'sku': '', 'quantity': '5', 'in_stock': True}, {'sku': 'tank', 'quantity': '5', 'in_stock': True})),
     ('text that is not valid UTF-8', '--telemetry', dict(TELEMETRY, payload=b64(b'\x0a\x02\xff\xfe')),

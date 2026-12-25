@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" = Windows ]; then python=.venv/Scripts/python.exe; else python=.venv/bin/python; fi
-          "$python" -m unittest random_inputs.test_check
+          "$python" -m unittest random_inputs.test_check mixed_versions.test_check
           "$python" -m random_inputs.check --seed 1
           "$python" -m random_inputs.check
 

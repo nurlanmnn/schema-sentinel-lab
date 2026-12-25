@@ -64,17 +64,32 @@ When a field is widened from `int32` to `int64`, updated senders can start sendi
 
 | Old service receives | Python and C# | TypeScript |
 | --- | --- | --- |
-| Quantity 2^42 + 5, then the SKU | Read the SKU | Rejects the message |
-| Quantity 2^62 + 5, then the SKU and warehouse | Read both | Returns an answer with both empty and no error |
+| Quantity 2^42 + 5 | Read every other field | Rejects some messages, depending on what follows |
+| Quantity 2^49 + 67 on a quarantined item | Read it as quarantined, not in stock | Loses the quarantine, says in stock, and gives no error |
 
-No old service can hold such a quantity: all three keep only the low 32 bits, here 5. The difference is that
+No old service can hold such a quantity: all three keep only the low 32 bits, here 5 and 67. The difference is that
 TypeScript can also lose other fields. The cause is protobufjs 7.6.6, the library version we pin. Version
 8.8.1 read the same number sizes correctly in a direct test. We kept 7.6.6 because the results above were
 measured with it.
 
 Two lessons follow. Update every TypeScript reader before any sender uses the larger values. And passing our
 migration checks does not prove a gradual rollout is safe, because they update all three services together.
-The other differences are in the [random-input guide](../random-inputs.md).
+The next finding measures that. The other differences are in the [random-input guide](../random-inputs.md).
+
+**Half of our 20 changes cannot be rolled out in just any order.** We ran the old and new services against each
+other for every benchmark case ([full table](mixed-versions.md)):
+
+| Rollout | Cases |
+| --- | --- |
+| Any order works | 10 |
+| Update every reader first | 3 |
+| Update every sender first | 1 |
+| Cannot be mixed: both directions give wrong answers | 6 |
+
+The tool's compatibility label does not tell a reviewer this. Three changes are labelled `safe-additive`, and for
+two of them an old service gave a wrong answer about a new message: it called a fully reserved item available, and
+a released item unavailable. The unit change is labelled `renaming` and gave wrong speeds in both directions. In
+124 of 441 readings the answer was wrong or missing. Only 2 of those gave an error.
 
 ## What these results do not show
 
@@ -88,7 +103,9 @@ The other differences are in the [random-input guide](../random-inputs.md).
   used the published file and got 8/8. The 11/15 has not been repeated with that file.
 - A person wrote the meaning of every change. We have not tested the model working it out by itself.
 - The random messages use the current schemas, not the ones each migration produces. They do not cover
-  Pub/Sub, or old and new services running together, apart from the wide-number inputs described above.
+  Pub/Sub.
+- The old and new version test uses a few hand-written messages per case. It shows that a rollout order fails. It cannot
+  prove that one is safe.
 - Confidence scores are the model's own guess. We have not checked them against results.
 
 ## Still to measure
@@ -114,5 +131,11 @@ and 23. It also checks the two TypeScript cases above.
 .venv/bin/python -m random_inputs.check --seed 21 --count 50000 --relay-count 3000
 ```
 
-Add `--live` with one or more finished model runs to include model results. The raw model runs are kept locally
+For old and new versions together, use the benchmark output from the first command:
+
+```sh
+.venv/bin/python -m mixed_versions.check --benchmark patchgen/evidence/my-benchmark
+```
+
+Add `--live` to the `evaluation_report.py` command with one or more finished model runs to include model results. The raw model runs are kept locally
 and are not in Git. [results.json](results.json) holds the figures taken from them.

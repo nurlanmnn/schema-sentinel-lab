@@ -40,6 +40,8 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(check.same(54.4, check.float32(54.4)))
         self.assertFalse(check.same(54.41, check.float32(54.4)))
         self.assertFalse(check.same(1e300, 1.0))
+        self.assertTrue(check.same(12.5, check.Exact(12.5)))
+        self.assertFalse(check.same(12.5000001, check.Exact(12.5)))
 
     def test_messages_include_absent_and_explicit_defaults(self):
         rng = random.Random(1)

@@ -49,7 +49,8 @@ checks each one separately, so a change in behavior is noticed.
 
 A sender that has already moved a field from `int32` to `int64` can send a value of 2^35
 (about 34 billion) or more. A TypeScript service still on `int32` then reads too many bytes.
-It may fail, or it may return a normal-looking answer with later fields missing. Python and
+It may fail, or it may return a normal-looking answer with later fields missing. In one of the
+checks a quarantined item comes back as in stock, because the lost field is the quarantine. Python and
 C# keep the low 32 bits and read the other fields correctly.
 
 The cause is `Reader.uint32` in protobufjs 7.6.6, the version pinned here. It assumes any
