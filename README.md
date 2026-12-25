@@ -283,6 +283,7 @@ For steps 3 to 5: `test_generator.py`, `test_anchor_edits.py`, `test_live_suite.
 | `patchgen/corpus/` | Extra authored scenarios (orders, inventory, telemetry) for testing steps 1 and 2 |
 | `patchgen/tests/`, `testbed/tests/` | Unit tests |
 | `run_local.py`, `testbed/` | The runtime testbed and its launcher |
+| `random_inputs/` | Random messages compared across all three runtimes ([guide](docs/random-inputs.md)) |
 | `run_demo.py`, `run_benchmark.py`, `run_manual_baseline.py` | End-to-end demo, 20-case benchmark, and manual baseline |
 | `docs/decisions/` | Numbered design decisions (why things are the way they are) |
 | `docs/history/` | Old dated reports. Not needed to understand the code |

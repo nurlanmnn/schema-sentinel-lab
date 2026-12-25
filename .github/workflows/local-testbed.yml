@@ -30,6 +30,13 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Set up, build, and test
         run: python run_local.py
+      - name: Compare the runtimes on random messages
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then python=.venv/Scripts/python.exe; else python=.venv/bin/python; fi
+          "$python" -m unittest random_inputs.test_check
+          "$python" -m random_inputs.check --seed 1
+          "$python" -m random_inputs.check
 
   dashboard:
     name: dashboard
