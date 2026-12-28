@@ -22,7 +22,7 @@ WEIGHTS_SHA256 = 'd57542f8aea5d7639beba5fc4ae7f584754916f63ac5d5a69328c27f652f45
 WEIGHTS = '/models/Inkling-2-Mini-Q8_0.gguf'
 KEY = Path.home() / '.ssh' / 'schema_sentinel_amd'
 KNOWN_HOSTS = Path.home() / '.ssh' / 'known_hosts_modal_inkling'
-GPU = 'A100-40GB'
+GPU = 'A100-80GB'  # 40 GB runs out of memory: 28 GB of weights plus a 13 GB compute buffer
 LIFETIME = 2 * 60 * 60  # the server is terminated after this many seconds, even if `stop` is forgotten
 LOCAL_PORT = 8090
 
@@ -86,9 +86,16 @@ def start(app, volume):
     print('sandbox', sandbox.object_id, flush=True)
     try:
         deadline = time.monotonic() + 900
-        while run(sandbox, 'curl -sf http://127.0.0.1:8080/health && test -s /tmp/weights.sha256')[0]:
-            if sandbox.poll() is not None or time.monotonic() > deadline:
+        while True:
+            if sandbox.poll() is not None:
+                raise SystemExit('server exited:\n' + sandbox.stdout.read()[-3000:])
+            if time.monotonic() > deadline:
                 raise SystemExit('server did not start:\n' + run(sandbox, 'tail -20 /tmp/server.log')[1])
+            try:
+                if run(sandbox, 'curl -sf http://127.0.0.1:8080/health && test -s /tmp/weights.sha256')[0] == 0:
+                    break
+            except modal.exception.NotFoundError:
+                continue  # exited between the two calls; the next poll reports why
             time.sleep(5)
         digest = run(sandbox, 'cat /tmp/weights.sha256')[1].split()[0]
         if digest != WEIGHTS_SHA256:
