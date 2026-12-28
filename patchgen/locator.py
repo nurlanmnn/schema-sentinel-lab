@@ -131,7 +131,7 @@ def python_reflection_keys(tree):
                 yield call.lineno, key
 
 
-def scan(text, language, field, *, event=None):
+def scan(text, language, field, *, event=None, types=False):
     raw = text.encode()
     tree = Parser(Language(FACTORIES[language]())).parse(raw)
     lines, warnings = {}, []
@@ -148,7 +148,8 @@ def scan(text, language, field, *, event=None):
     for node in walk(tree.root_node):
         value = raw[node.start_byte:node.end_byte].decode()
         parent = node.parent
-        if node.type in ('identifier','property_identifier','shorthand_property_identifier','shorthand_property_identifier_pattern') and identifier_value(value, language) in variants:
+        if (node.type in ('identifier','property_identifier','shorthand_property_identifier','shorthand_property_identifier_pattern')
+                or types and node.type == 'type_identifier') and identifier_value(value, language) in variants:
             if parent and parent.type not in ('comment','string','string_literal'):
                 lines.setdefault(node.start_point.row+1, set()).add(parent.type)
         if literal_string(node, raw, language) in keys:
@@ -241,15 +242,20 @@ def enum_symbols(detector):
         prefix = re.sub(r'(?<!^)(?=[A-Z])', '_', enum.name).lower() + '_'
         if lower.startswith(prefix):
             symbols.update(names(lower[len(prefix):]))
+    if detector['events'][0]['category'] == 'enum_type_renamed':
+        # ts-proto joins a nested type to its message (Item_State) and names JSON helpers after it.
+        generated = target.removeprefix(file.package + '.' if file.package else '').replace('.', '_')
+        helper = generated[:1].lower() + generated[1:]
+        symbols.update((generated, helper + 'FromJSON', helper + 'ToJSON'))
     return dict(enum=target, fields=fields, symbols=sorted(symbols), status='candidate_only',
                 limitations=['No alias, receiver, numeric dispatch, exhaustiveness or default-case proof.',
                              'All enum additions remain partial and blocked from generation.'])
 
 
-def scan_enum(text, language, symbols, label='Enum'):
+def scan_enum(text, language, symbols, label='Enum', types=False):
     lines, warnings, error = {}, [], False
     for symbol in symbols:
-        found, issues, failed = scan(text, language, symbol)
+        found, issues, failed = scan(text, language, symbol, types=types)
         error |= failed
         for issue in issues:
             if issue not in warnings:
@@ -289,7 +295,7 @@ def scan_events(text, language, events, schema_path, source_path):
 def locate(repo, detector, *, added_field_policy_anchor=None):
     revision = detector['source_revision']
     entries = inventory(repo, revision)
-    record = dict(adapter_version='1.0', producer='independent-tree-sitter-locator/1.12',
+    record = dict(adapter_version='1.0', producer='independent-tree-sitter-locator/1.13',
                   scan_manifest_version='1.1', runtime_inventory=entries, source_revision=revision, change_id=detector['change']['id'],
                   old_schema_sha256=detector['old_schema_sha256'], status='partial', files=[], scanned=[], issues=[],
                   resolution_scope='syntax candidates; binding evidence is separate and bounded; conservative cross-version matches')
@@ -297,7 +303,7 @@ def locate(repo, detector, *, added_field_policy_anchor=None):
     if detector['status'] != 'complete':
         record['issues'].append('detector incomplete'); return record
     events = detector['events']
-    several = len(events) > 1
+    several = len(events) > 1 and 'old_name' in events[0]
     event = events[0]
     enum = None
     if 'old_name' not in event:
@@ -344,7 +350,7 @@ def locate(repo, detector, *, added_field_policy_anchor=None):
             positions, warnings, error, limitations = scan_events(text, language, events, detector['change']['schema_path'], path)
             record.setdefault('binding_limitations', []).extend(dict(path=path, detail=item) for item in limitations)
         else:
-            positions, warnings, error = (scan_enum(text,language,enum['symbols']) if enum else
+            positions, warnings, error = (scan_enum(text,language,enum['symbols'],types=event['category'] == 'enum_type_renamed') if enum else
                                           scan(text,language,field,event=event))
         if oneof:
             positions, warnings, error = scan_enum(text, language, event['member_names'], label='Oneof')

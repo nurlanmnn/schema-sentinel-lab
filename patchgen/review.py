@@ -7,12 +7,12 @@ from pathlib import Path
 import re
 import shutil
 from patchgen.generator import ContractError, INVENTORY_STRATEGIES, PUBSUB_ARTIFACTS
-from testbed.inventory.run import ARTIFACTS as INVENTORY_FILES, check_results as inventory_check, expected as inventory_expected, requests as inventory_requests
+from testbed.inventory.run import ARTIFACTS as INVENTORY_FILES, check_results as inventory_check, expected as inventory_expected, requests as inventory_requests, runtime_count as inventory_count
 from testbed.telemetry.run import ARTIFACTS as TELEMETRY_FILES, VALIDATION_COUNTS, check_results, expected, requests
 
 ARTIFACTS = ('input.json','request.json','report.json','provenance.json','detector.json','locator.json',
              'measurement.json','implementation.json','proposal/report.json','proposal/assembly.json',
-             'proposal/inventory-width-source.py','proposal/inventory-zigzag-source.py','proposal/inventory-stock-release-source.py','proposal/inventory-presence-source.py','proposal/inventory-labels-source.py','proposal/inventory-reservation-source.py','proposal/inventory-packed-bins-source.py','proposal/inventory-routing-oneof-source.py','proposal/inventory-state-retirement-source.py','proposal/inventory-state-rename-source.py','proposal/proposal.json','proposal/proposal.patch','proposal/validated.patch','proposal/type-precision-source.py','proposal/telemetry-units-source.py','proposal/telemetry-quantized-source.py','proposal/telemetry-message-rename-source.py','proposal/telemetry-metadata-source.py','proposal/combined-source.py','proposal/openrouter-client-source.py','proposal/nvidia-client-source.py',
+             'proposal/inventory-width-source.py','proposal/inventory-zigzag-source.py','proposal/inventory-stock-release-source.py','proposal/inventory-presence-source.py','proposal/inventory-labels-source.py','proposal/inventory-reservation-source.py','proposal/inventory-packed-bins-source.py','proposal/inventory-routing-oneof-source.py','proposal/inventory-state-retirement-source.py','proposal/inventory-state-rename-source.py','proposal/inventory-state-renumber-source.py','proposal/inventory-state-type-rename-source.py','proposal/inventory-state-expansion-source.py','proposal/proposal.json','proposal/proposal.patch','proposal/validated.patch','proposal/type-precision-source.py','proposal/telemetry-units-source.py','proposal/telemetry-quantized-source.py','proposal/telemetry-message-rename-source.py','proposal/telemetry-metadata-source.py','proposal/combined-source.py','proposal/openrouter-client-source.py','proposal/nvidia-client-source.py',
              'proposal/validation.log','proposal/validation-profile.json','proposal/validation-tests.patch')
 PUBSUB_REVIEW_ARTIFACTS = tuple('proposal/pubsub/' + name for name in PUBSUB_ARTIFACTS) + tuple(
     'proposal/pubsub-harness/testbed/pubsub/' + name for name in ('run.py', 'broker.py', 'topics.json'))
@@ -179,7 +179,7 @@ def check_host_evidence(root, report, available=None):
             raise ContractError('unknown or inconsistent inventory review mode')
         result = json.loads(artifact_path(root,'proposal/inventory/report.json').read_text())
         if (result != report.get('inventory_validation') or result.get('status') != 'passed'
-                or result.get('case') != mode or result.get('runtime_cases') != 48
+                or result.get('case') != mode or result.get('runtime_cases') != inventory_count(mode)
                 or result.get('runtime_revision') != report.get('source_revision')
                 or sha(artifact_path(root,'proposal/inventory-oracle-source.py').read_bytes()) != report.get('inventory_oracle_sha256')):
             raise ContractError('inventory review has inconsistent validation evidence')

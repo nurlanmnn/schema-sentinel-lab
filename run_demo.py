@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import time
+from testbed.inventory.run import runtime_count as inventory_count
 from testbed.telemetry.run import VALIDATION_COUNTS as TELEMETRY_COUNTS
 
 from patchgen.fresh_cases import PROFILES as FRESH_PROFILES
@@ -41,6 +42,9 @@ CASES = {
 
 # Several changes in one schema edit. Kept apart from the 20-case benchmark.
 CASES.update({name: (name, 'deterministic_combined') for name in ('telemetry-rename-pair', 'telemetry-rename-precision')})
+# Enumeration changes added after the 20-case benchmark was fixed.
+CASES.update({f'inventory-{mode}': (f'inventory-{mode}', 'deterministic_inventory_' + mode.replace('-', '_'))
+              for mode in ('state-renumber', 'state-type-rename', 'state-expansion')})
 CASES.update({name: (name, 'deterministic_fresh') for name in FRESH_PROFILES})
 
 
@@ -127,7 +131,7 @@ def execute(case, output, local_codegen=False):
                 report['fresh_validation'] = result
             if case.startswith('inventory-'):
                 result = pipeline.get('proposal_report',{}).get('inventory_validation',{})
-                if (result.get('status') != 'passed' or result.get('runtime_cases') != 48
+                if (result.get('status') != 'passed' or result.get('runtime_cases') != inventory_count(case.removeprefix('inventory-'))
                         or result.get('case') != case.removeprefix('inventory-')):
                     raise RuntimeError('Inventory demo lacks passing evidence for its pinned oracle.')
                 report['inventory_validation'] = {key:result[key] for key in ('status','case','runtime_cases')}

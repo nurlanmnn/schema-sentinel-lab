@@ -1,0 +1,28 @@
+{
+  "source_revision": "d7efa49f9f95da951bc4b7bdd0ca4454f6a41afd",
+  "change_id": "inventory-state-type-rename",
+  "category": "enum_type_renamed",
+  "runtime_sites": [
+    {
+      "path": "runtimes/typescript/inventory.ts",
+      "lines": [
+        2,
+        5,
+        7,
+        8,
+        16,
+        23
+      ]
+    },
+    {
+      "path": "runtimes/csharp/Inventory.cs",
+      "lines": [
+        4,
+        21,
+        22,
+        25
+      ]
+    }
+  ],
+  "method": "Authored references to the changed enumeration type or value."
+}

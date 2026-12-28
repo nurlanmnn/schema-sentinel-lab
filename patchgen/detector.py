@@ -128,6 +128,112 @@ def renamed_enum_value(prior, enum, old_file, new_file):
     return (old, new) if normalized == prior else None
 
 
+def enum_value_events(prior, enum, name, old_file, new_file):
+    """Describe number changes and mixed value edits in one proto3 enum, or return None.
+
+    The default must stay the same, aliases are refused, and every number or name that is no
+    longer used must be reserved. A freed number may be taken only by another moved value
+    (a swap). Reusing it for a new name would silently change what old data means.
+    """
+    if old_file.syntax != 'proto3' or new_file.syntax != 'proto3':
+        return None
+    before, after = {v.name: v for v in prior.value}, {v.name: v for v in enum.value}
+    old_numbers, new_numbers = {v.number: v for v in prior.value}, {v.number: v for v in enum.value}
+    if len(old_numbers) != len(before) or len(new_numbers) != len(after):
+        return None
+    if 0 not in old_numbers or 0 not in new_numbers or old_numbers[0] != new_numbers[0]:
+        return None
+    left, right = copy.deepcopy(prior), copy.deepcopy(enum)
+    for item in (left, right):
+        for key in ('value', 'reserved_name', 'reserved_range'):
+            item.ClearField(key)
+    if left != right:
+        return None
+    events, freed, retired, moved, renamed = [], set(), set(), set(), {}
+    for value in sorted(prior.value, key=lambda item: item.number):
+        base = dict(enum=name, number=value.number, old_value=value.name)
+        same = after.get(value.name)
+        replacement = new_numbers.get(value.number)
+        if same is not None:
+            if same.options != value.options:
+                return None
+            if same.number != value.number:
+                moved.add(value.name)
+                freed.add(value.number)
+                events.append(dict(category='enum_value_renumbered', new_number=same.number, **base))
+        elif replacement is not None and replacement.name not in before:
+            if replacement.options != value.options:
+                return None
+            renamed[replacement.name] = value.name
+            events.append(dict(category='enum_value_renamed', new_value=replacement.name, **base))
+        else:
+            retired.add(value.name)
+            freed.add(value.number)
+            events.append(dict(category='enum_value_retired', **base))
+    for value in sorted(enum.value, key=lambda item: item.number):
+        if value.name not in before and value.name not in renamed:
+            events.append(dict(category='enum_value_added', enum=name, value=value.name, number=value.number))
+    kept = [v.name for v in prior.value if v.name not in moved | retired]
+    if [renamed.get(v.name, v.name) for v in enum.value if renamed.get(v.name, v.name) in kept] != kept:
+        return None  # a value that did not change was also reordered
+    for number in set(freed):
+        if number in new_numbers:
+            if new_numbers[number].name not in moved or old_numbers[number].name in retired:
+                return None
+            freed.discard(number)
+    names = set(enum.reserved_name) - set(prior.reserved_name)
+    if not set(prior.reserved_name) <= set(enum.reserved_name) or not retired <= names or names - (before.keys() - after.keys()):
+        return None
+    old_ranges = {(r.start, r.end) for r in prior.reserved_range}
+    ranges = {(r.start, r.end) for r in enum.reserved_range}
+    if not old_ranges <= ranges:
+        return None
+    covered = set()
+    for start, end in ranges - old_ranges:  # enum ranges include their end
+        inside = {number for number in freed if start <= number <= end}
+        if len(inside) != end - start + 1:
+            return None
+        covered |= inside
+    return events if covered == freed else None
+
+
+def standalone_enum_rename(old, new):
+    """Accept one renamed proto3 enum type when nothing but its own references changed."""
+    if old.syntax != 'proto3' or new.syntax != 'proto3':
+        return None
+    left, right = copy.deepcopy(old), copy.deepcopy(new)
+    left.ClearField('source_code_info')
+    right.ClearField('source_code_info')
+    def owners(file):
+        """Every place that declares enums, by qualified name."""
+        result, pending = {file.package: file}, [(file.package, file.message_type)]
+        while pending:
+            prefix, messages = pending.pop()
+            for message in messages:
+                full = qualified(prefix, message.name)
+                result[full] = message
+                pending.append((full, message.nested_type))
+        return result
+    before, after = owners(left), owners(right)
+    if before.keys() != after.keys():
+        return None
+    changed = [(scope, x, y) for scope in before
+               for x, y in zip(before[scope].enum_type, after[scope].enum_type) if x.name != y.name]
+    if len(changed) != 1:
+        return None
+    scope, prior, enum = changed[0]
+    old_name, new_name = prior.name, enum.name
+    enum.name = old_name
+    for message in after.values():
+        for field in () if message is right else message.field:
+            if field.type_name == '.' + qualified(scope, new_name):
+                field.type_name = '.' + qualified(scope, old_name)
+    if left != right:
+        return None
+    return dict(category='enum_type_renamed', enum=qualified(scope, old_name), new_enum=qualified(scope, new_name),
+                old_type=old_name, new_type=new_name)
+
+
 def standalone_message_rename(old, new):
     """Accept one unreferenced top-level proto3 message with identical contents."""
     if (old.syntax != 'proto3' or new.syntax != 'proto3'
@@ -243,6 +349,9 @@ def compare(old, new):
     oneof = standalone_string_oneof(old, new)
     if oneof:
         return [oneof], []
+    enum_rename = standalone_enum_rename(old, new)
+    if enum_rename:
+        return [enum_rename], []
     events, unsupported = [], []
     def messages(items, prefix):
         result = {}
@@ -316,6 +425,11 @@ def compare(old, new):
         if retired:
             events.append(dict(category='enum_value_retired', enum=name, number=retired.number,
                                old_value=retired.name))
+            continue
+        value_events = enum_value_events(aa[name], bb[name], name, old, new)
+        # Plain additions keep the older checks below, which also refuse a changed order.
+        if value_events and any(event['category'] != 'enum_value_added' for event in value_events):
+            events.extend(value_events)
             continue
         a = {(v.number,v.name) for v in aa[name].value}
         b = {(v.number,v.name) for v in bb[name].value}
@@ -421,6 +535,8 @@ COMPATIBILITY = {
     'enum_value_added': ('safe-additive', 'existing values keep their meaning; consumers may need a new case'),
     'enum_value_renamed': ('renaming', 'numeric value unchanged; the generated symbol changes'),
     'enum_value_retired': ('breaking', 'code that uses the removed value stops compiling'),
+    'enum_value_renumbered': ('breaking', 'code still compiles, but old and new services read a different value from the same data'),
+    'enum_type_renamed': ('renaming', 'numeric values unchanged; the generated type name changes, and C# value names can change too'),
 }
 SEVERITY = ('breaking', 'renaming', 'semantic-only', 'safe-additive')  # most severe first
 # Descriptor source paths: which field tag holds which children, per element kind.
@@ -448,6 +564,34 @@ def element_name(file, path):
     return '.'.join(parts) or file.name
 
 
+def follow_enum_value(old, new, path):
+    """Give an old enum value's path the position that value has in the new file.
+
+    Reordering or renumbering moves values, and a comment must be compared with the comment
+    on the same value. A removed value gets a position that no new value has.
+    """
+    scopes = [old, new]
+    kind = 'file'
+    for position in range(0, len(path) - 1, 2):
+        attribute = CHILDREN.get(kind, {}).get(path[position])
+        if attribute is None:
+            return path
+        index = path[position + 1]
+        children = [getattr(scope, attribute) for scope in scopes]
+        if kind == 'enum':
+            value, values = children[0][index], list(children[1])
+            names = {v.name for v in children[0]}
+            match = (next((i for i, v in enumerate(values) if v.name == value.name), None),
+                     next((i for i, v in enumerate(values) if v.number == value.number and v.name not in names), None))
+            found = next((i for i in match if i is not None), len(values) + index)
+            return (*path[:position + 1], found, *path[position + 2:])
+        if any(index >= len(items) for items in children):
+            return path
+        scopes = [items[index] for items in children]
+        kind = 'enum' if attribute == 'enum_type' else 'message' if attribute in ('message_type', 'nested_type') else 'leaf'
+    return path
+
+
 def comment_changes(old, new):
     """List elements whose comments differ; comments often carry units and meaning."""
     def comments(file):
@@ -458,8 +602,11 @@ def comment_changes(old, new):
             if text:
                 result[tuple(location.path)] = text
         return result
-    before, after = comments(old), comments(new)
-    return [dict(element=element_name(new if path in after else old, path),
+    before, after, origin = {}, comments(new), {}
+    for path, text in comments(old).items():
+        followed = follow_enum_value(old, new, path)
+        before[followed], origin[followed] = text, path
+    return [dict(element=element_name(new, path) if path in after else element_name(old, origin[path]),
                  old_comment=before.get(path), new_comment=after.get(path))
             for path in sorted(before.keys() | after.keys()) if before.get(path) != after.get(path)]
 
@@ -478,6 +625,7 @@ def compatibility(events, unsupported, comments):
 
 
 COMBINABLE = ('field_removed', 'field_renamed', 'field_type_changed')
+ENUM_VALUES = ('enum_value_added', 'enum_value_renamed', 'enum_value_retired', 'enum_value_renumbered')
 MULTIPLE = 'multiple_changes'
 
 
@@ -485,7 +633,10 @@ def combinable(events):
     """True when several events are independent changes to different fields.
 
     Shared names are refused: a source token could then belong to either change.
+    Several value changes in one enum also count. Only a written policy can draft those.
     """
+    if len(events) > 1 and all(event['category'] in ENUM_VALUES for event in events):
+        return len({event['enum'] for event in events}) == 1
     if len(events) < 2 or any(event['category'] not in COMBINABLE for event in events):
         return False
     fields = {(event['message'], event['field_number']) for event in events}
@@ -504,7 +655,7 @@ def detect(old_schema, new_schema, schema_path, revision, change_id, intended_be
                          'single_supported_event' if len(events) == 1 else 'multiple_events')
     several = combinable(events)
     status = 'complete' if (len(events) == 1 or several) and not unsupported and intended_behavior.strip() else 'partial'
-    return dict(adapter_version='1.0', producer='independent-descriptor-detector/1.3', status=status,
+    return dict(adapter_version='1.0', producer='independent-descriptor-detector/1.4', status=status,
                 structural_status=structural_status,
                 analysis_issues=(['explicit intended behavior required'] if not intended_behavior.strip() else []),
                 source_revision=revision, old_schema_sha256=digest(old_schema), new_schema_sha256=digest(new_schema),

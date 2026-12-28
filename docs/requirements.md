@@ -4,7 +4,8 @@ This document says what Schema Sentinel must do and whether it does it today. It
 specification" item in section 7 of the sponsor's proposal. The sponsor has not reviewed it yet.
 
 **Status in one line:** the full path from schema change to human review works on our small testbed. The main gaps are
-added fields in edits with several changes, some kinds of enumeration change, and measurements that need people.
+added fields in edits with several changes, a separate enumeration table if the sponsor needs one, and measurements that
+need people.
 
 ## 1. Purpose
 
@@ -66,7 +67,7 @@ federation.
 | CD-3 | Record the old and new definition of each changed item, and the source commit | Must | Story | T1 | Met |
 | CD-4 | Stop with a readable error if a schema is invalid | Must | Story | T1 | Met |
 | CD-5 | Say so when a change is not understood, and never guess | Must | Story | T1 | Met |
-| CD-6 | Detect changes to enumeration values | Must | 4.1 | T1, T4 | Partly met. Inside the Protobuf file, it handles a value added, renamed or retired, and stops at other changes. It does not read a separate enumeration table |
+| CD-6 | Detect changes to enumeration values | Must | 4.1 | T1, T4 | Partly met. Inside the Protobuf file, it handles values added, renamed, retired or renumbered, several of these at once, and a renamed type ([0050](decisions/0050-enumeration-changes.md)). It does not read a separate enumeration table |
 | CD-7 | Flag a changed comment, because it may hold a unit or meaning | Should | Ours, towards 4.2 | T1 | Met. It does not work out what the comment means |
 | CD-8 | Handle several changes in one schema edit | Should | Ours | T1 | Partly met. Renames, removals and type changes of different fields are located together. The recipe drafts renames and one type change ([0049](decisions/0049-several-changes-in-one-edit.md)). Not measured with the model |
 
@@ -179,7 +180,7 @@ This is section 7 of the proposal.
 | Gap | Requirement | Who can close it |
 | --- | --- | --- |
 | The rest of the team has not confirmed Apache 2.0 | C3 | The team agrees to [decision 0048](decisions/0048-apache-license.md) |
-| Other enumeration changes, and a separate table | CD-6 | The team. The proposal calls Protobuf plus a table "sufficient", so ask the sponsor if a table is needed |
+| A separate enumeration table | CD-6 | The sponsor. The proposal calls Protobuf plus a table "sufficient", so ask if a table is needed and what it looks like |
 | Added fields in an edit with several changes, and a model measurement | CD-8 | The team |
 | Sponsor's cases | BE-2 | The sponsor sends them |
 | Held-out cases | BE-4, Q-3 | A teammate who has not seen the model's answers |
