@@ -1,6 +1,6 @@
 # Decision 0047: allow an NVIDIA host for the locked 0045 model
 
-Status: proposed on 2026-12-28, written before the first run on this host. It becomes accepted when the user approves the merge.
+Status: accepted by the user on 2026-12-28. The settings were written down before the 8-case run on this host.
 
 ## Why
 
