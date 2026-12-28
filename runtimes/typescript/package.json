@@ -2,7 +2,7 @@
   "name": "schema-sentinel-typescript-service",
   "version": "0.1.0",
   "private": true,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "scripts": {
     "build": "tsc --project tsconfig.json",
     "start": "node dist/runtimes/typescript/main.js"

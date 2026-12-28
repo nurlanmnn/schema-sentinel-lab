@@ -4,7 +4,7 @@ This document says what Schema Sentinel must do and whether it does it today. It
 specification" item in section 7 of the sponsor's proposal. The sponsor has not reviewed it yet.
 
 **Status in one line:** the full path from schema change to human review works on our small testbed. The main gaps are
-added fields in edits with several changes, some kinds of enumeration change, a license file, and measurements that need people.
+added fields in edits with several changes, some kinds of enumeration change, and measurements that need people.
 
 ## 1. Purpose
 
@@ -156,7 +156,7 @@ This is section 7 of the proposal.
 
 | Deliverable | Status |
 | --- | --- |
-| Tool with source, build scripts and a one-command demo | Built, but has no license file |
+| Tool with source, build scripts and a one-command demo | Built, under [Apache 2.0](../LICENSE) |
 | Testbed that can be used without the tool, with container files | Built. GitHub does not test the container setup |
 | Benchmark and scoring | Built. The sponsor's cases are missing |
 | [Evaluation report](evaluation/evaluation-report.md) | Draft. Held-out and human results are missing |
@@ -178,7 +178,7 @@ This is section 7 of the proposal.
 
 | Gap | Requirement | Who can close it |
 | --- | --- | --- |
-| No license file in the repository | C3 | The team picks Apache 2.0 or MIT |
+| The rest of the team has not confirmed Apache 2.0 | C3 | The team agrees to [decision 0048](decisions/0048-apache-license.md) |
 | Other enumeration changes, and a separate table | CD-6 | The team. The proposal calls Protobuf plus a table "sufficient", so ask the sponsor if a table is needed |
 | Added fields in an edit with several changes, and a model measurement | CD-8 | The team |
 | Sponsor's cases | BE-2 | The sponsor sends them |

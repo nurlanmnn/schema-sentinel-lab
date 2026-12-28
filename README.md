@@ -295,3 +295,8 @@ For steps 3 to 5: `test_generator.py`, `test_anchor_edits.py`, `test_live_suite.
 Run outputs go to `patchgen/evidence/`, which git ignores. Older committed runs were
 removed to keep the repo small. They are still available under the git tag
 `archive/pre-cleanup-2026-11-10`.
+
+## License
+
+Our code is released under the [Apache License 2.0](LICENSE). Copyright 2026 the Schema Sentinel contributors.
+Third-party code keeps its own license, listed in [docs/licenses](docs/licenses/).
