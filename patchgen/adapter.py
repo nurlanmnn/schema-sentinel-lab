@@ -8,7 +8,7 @@ from patchgen.binding_analysis import analyze_bindings, reference_requires_edit
 from patchgen.runtime_inventory import LANGUAGES, inventory, blocking_entries
 from patchgen.generator import ContractError, command, require, safe_path, validate_input, verify_source, save
 
-CATEGORIES={'field_removed','field_renamed','field_type_changed','enum_value_added'}
+CATEGORIES={'field_removed','field_renamed','field_type_changed','enum_value_added','multiple_changes'}
 
 
 def digest(text):
@@ -67,11 +67,14 @@ def verify_detector_record(detector):
     version = producer_version(detector, 'independent-descriptor-detector')
     if not version or version < (1, 1):
         return 'legacy supplied classification; descriptor claims not recomputed'
-    if (detector.get('structural_status') != 'single_supported_event' or
-            detector.get('unsupported') != [] or
-            not isinstance(detector.get('events'), list) or len(detector['events']) != 1):
-        raise ContractError('advertised detector requires one supported event and explicit structural status')
-    from patchgen.detector import detect
+    from patchgen.detector import combinable, detect
+    events = detector.get('events')
+    single = isinstance(events, list) and len(events) == 1 and detector.get('structural_status') == 'single_supported_event'
+    # The recomputation below rejects altered events, so this only selects the shape.
+    several = (version >= (1, 3) and isinstance(events, list) and detector.get('structural_status') == 'multiple_events'
+               and detector['change']['category'] == 'multiple_changes')
+    if detector.get('unsupported') != [] or not (single or several):
+        raise ContractError('advertised detector requires supported events and explicit structural status')
     change = detector['change']
     expected = detect(change['old_schema'], change['new_schema'], change['schema_path'],
                       detector['source_revision'], change['id'],
@@ -82,20 +85,26 @@ def verify_detector_record(detector):
         keys += ('compatibility', 'event_compatibility', 'comment_changes', 'semantic_review')
     if expected['change']['category'] != change['category'] or any(detector.get(key) != expected[key] for key in keys):
         raise ContractError('detector claims do not match schema descriptor recomputation')
+    if several and not combinable(expected['events']):
+        raise ContractError('the combined changes are not independent')
     return 'schema hashes, descriptor hashes and supported event recomputed; not independent analysis'
 
 
-def verify_locator_candidates(locator, contexts, event):
+def verify_locator_candidates(locator, contexts, events, schema_path):
     version = producer_version(locator, 'independent-tree-sitter-locator')
     if not version or version < (1, 10):
         return 'legacy supplied candidates; syntax claims not recomputed'
-    if not event or not isinstance(event.get('old_name'), str) or not contexts:
+    if not events or any(not isinstance(event.get('old_name'), str) for event in events) or not contexts:
         raise ContractError('advertised locator needs a supported field event and pinned sources')
-    from patchgen.locator import scan
+    from patchgen.locator import scan, scan_events
     expected = {}
     for path, source in contexts.items():
         language = LANGUAGES[Path(path).suffix]
-        candidates, warnings, parse_error = scan(source, language, event['old_name'], event=event)
+        if len(events) > 1:
+            found, warnings, parse_error, _ = scan_events(source, language, events, schema_path, path)
+            candidates = [{key: position[key] for key in ('start_line', 'end_line', 'reason', 'resolution')} for position in found]
+        else:
+            candidates, warnings, parse_error = scan(source, language, events[0]['old_name'], event=events[0])
         if parse_error or warnings:
             raise ContractError('pinned syntax scan requires review: ' + path)
         if candidates:
@@ -124,10 +133,21 @@ def adapt(repo, detector, locator):
         raise ContractError('locator revision/change/schema identity mismatch')
     detector_verification = verify_detector_record(detector)
     contexts = scan_manifest(repo, revision, locator)
+    if change['category'] == 'multiple_changes' and (
+            (producer_version(detector, 'independent-descriptor-detector') or (0,)) < (1, 3)
+            or (producer_version(locator, 'independent-tree-sitter-locator') or (0,)) < (1, 12) or contexts is None):
+        # Supplied legacy records skip recomputation, so they may describe only one change.
+        raise ContractError('several changes require records that can be recomputed')
     events = detector.get('events', [])
-    if not isinstance(events, list) or events and (len(events) != 1 or not isinstance(events[0], dict) or events[0].get('category') != change['category']):
+    if (not isinstance(events, list) or any(not isinstance(event, dict) for event in events)
+            or len(events) == 1 and events[0].get('category') != change['category']
+            or (len(events) > 1) != (change['category'] == 'multiple_changes')):
         raise ContractError('invalid or inconsistent detector events')
-    binding_event = events[0] if events else None
+
+    def bound_references(context, language, path):
+        """(reference, must be edited) pairs for every change, in change order."""
+        return [(ref, reference_requires_edit(language, event)) for event in events or [None]
+                for ref in analyze_bindings(context, language, event, change['schema_path'], path)[0]]
     files=[]
     for item in require(locator,'files',list,'locator'):
         path=safe_path(require(item,'path',str,'locator.file'))
@@ -147,40 +167,40 @@ def adapt(repo, detector, locator):
             ranges.append((start,end))
         output_positions = []
         try:
-            bound, _ = analyze_bindings(context, item['language'], binding_event, change['schema_path'], path)
+            bound = bound_references(context, item['language'], path)
         except SyntaxError as error:
             raise ContractError('binding source cannot be parsed') from error
-        required_event = reference_requires_edit(item['language'], binding_event)
-        if required_event and any(not any(a <= ref['line'] <= b for a, b in ranges) for ref in bound):
+        if any(must_edit and not any(a <= ref['line'] <= b for a, b in ranges) for ref, must_edit in bound):
             raise ContractError('missing required bound reference positions')
         for pos in positions:
             result = dict(start_line=pos['start_line'], end_line=pos['end_line'], reason=require(pos,'reason',str,path))
-            expected = [ref for ref in bound if pos['start_line'] <= ref['line'] <= pos['end_line']]
+            covered = [(ref, must_edit) for ref, must_edit in bound if pos['start_line'] <= ref['line'] <= pos['end_line']]
+            expected = [ref for ref, _ in covered]
+            required = any(must_edit for _, must_edit in covered)
             if expected or 'required_reference' in pos or 'binding_evidence' in pos:
-                if binding_event is None:
+                if not events:
                     raise ContractError('binding evidence requires a supported detector event')
                 if type(pos.get('required_reference')) is not bool or not isinstance(pos.get('binding_evidence'), list) or not pos['binding_evidence']:
                     raise ContractError('required-reference flag needs binding evidence')
-                if (pos['required_reference'] is not required_event or
+                if (pos['required_reference'] is not required or
                         json.dumps(pos['binding_evidence'], sort_keys=True) != json.dumps(expected, sort_keys=True)):
                     raise ContractError('binding evidence/required flag does not match pinned source analysis')
-                result.update(required_reference=required_event, binding_evidence=expected)
+                result.update(required_reference=required, binding_evidence=expected)
             output_positions.append(result)
         files.append(dict(path=path,language=item['language'],source_context=context,positions=output_positions))
     if contexts is not None and events:
-        event = events[0]
-        if event.get('old_name') and event['category'] in ('field_renamed', 'field_removed'):
+        if any(event.get('old_name') and event['category'] in ('field_renamed', 'field_removed') for event in events):
             included = {file['path'] for file in files}
             for path, context in contexts.items():
                 if path in included:
                     continue
                 try:
-                    bound, _ = analyze_bindings(context, LANGUAGES[Path(path).suffix], event, change['schema_path'], path)
+                    bound = bound_references(context, LANGUAGES[Path(path).suffix], path)
                 except SyntaxError as error:
                     raise ContractError('omitted binding source cannot be parsed') from error
-                if bound and reference_requires_edit(LANGUAGES[Path(path).suffix], event):
+                if any(must_edit for _, must_edit in bound):
                     raise ContractError('locator omitted a file with required bound references')
-    candidate_verification = verify_locator_candidates(locator, contexts, binding_event)
+    candidate_verification = verify_locator_candidates(locator, contexts, events, change['schema_path'])
     case=validate_input(dict(contract_version='1.0',source_revision=revision,change=change,
         intended_behavior=require(detector,'intended_behavior',str,'detector'),affected_files=files))
     verify_source(repo,case)

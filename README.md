@@ -273,6 +273,7 @@ For steps 3 to 5: `test_generator.py`, `test_anchor_edits.py`, `test_live_suite.
 | `patchgen/pipeline.py`, `adapter.py` | Run the whole chain; check the detector and locator records before drafting |
 | `patchgen/generator.py`, `anchor_edits.py`, `feedback_blocks.py` | Step 3 (draft and apply) and step 4 (validate) |
 | `patchgen/type_utf8.py`, `inventory_*.py`, `telemetry_*.py`, `remove_name.py`, ... | Deterministic per-case recipes (no model) |
+| `patchgen/combined.py` | Recipe for several independent changes in one schema edit ([decision 0049](docs/decisions/0049-several-changes-in-one-edit.md)) |
 | `patchgen/selfhosted_client.py` | Model access for the locked Inkling setup (loopback llama.cpp server) |
 | `patchgen/nvidia_client.py`, `amd_client.py`, `openrouter_client.py` | Hosted model access used in earlier experiments |
 | `patchgen/live_suite.py`, `repair_suite.py`, `held_out.py` | LLM evaluation, repair loop, held-out sealing |

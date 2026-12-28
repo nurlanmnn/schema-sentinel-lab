@@ -477,6 +477,23 @@ def compatibility(events, unsupported, comments):
     return overall, labelled
 
 
+COMBINABLE = ('field_removed', 'field_renamed', 'field_type_changed')
+MULTIPLE = 'multiple_changes'
+
+
+def combinable(events):
+    """True when several events are independent changes to different fields.
+
+    Shared names are refused: a source token could then belong to either change.
+    """
+    if len(events) < 2 or any(event['category'] not in COMBINABLE for event in events):
+        return False
+    fields = {(event['message'], event['field_number']) for event in events}
+    old = [event['old_name'] for event in events]
+    new = [event['new_name'] for event in events if event['new_name'] and event['new_name'] != event['old_name']]
+    return len(fields) == len(set(old)) == len(events) and len(set(new)) == len(new) and not set(old) & set(new)
+
+
 def detect(old_schema, new_schema, schema_path, revision, change_id, intended_behavior):
     old, oh = descriptor(old_schema, schema_path)
     new, nh = descriptor(new_schema, schema_path)
@@ -485,8 +502,9 @@ def detect(old_schema, new_schema, schema_path, revision, change_id, intended_be
     overall, labelled = compatibility(events, unsupported, comments)
     structural_status = ('unsupported' if unsupported else 'no_structural_change' if not events else
                          'single_supported_event' if len(events) == 1 else 'multiple_events')
-    status = 'complete' if len(events) == 1 and not unsupported and intended_behavior.strip() else 'partial'
-    return dict(adapter_version='1.0', producer='independent-descriptor-detector/1.2', status=status,
+    several = combinable(events)
+    status = 'complete' if (len(events) == 1 or several) and not unsupported and intended_behavior.strip() else 'partial'
+    return dict(adapter_version='1.0', producer='independent-descriptor-detector/1.3', status=status,
                 structural_status=structural_status,
                 analysis_issues=(['explicit intended behavior required'] if not intended_behavior.strip() else []),
                 source_revision=revision, old_schema_sha256=digest(old_schema), new_schema_sha256=digest(new_schema),
@@ -495,7 +513,7 @@ def detect(old_schema, new_schema, schema_path, revision, change_id, intended_be
                 # Comment edits are flagged for a human; their meaning is still never inferred.
                 comment_changes=comments, semantic_review=bool(comments),
                 semantic_policy='caller-supplied intended behavior; changed comments are flagged, units/frames are not inferred',
-                change=dict(id=change_id, category=events[0]['category'] if len(events)==1 else 'ambiguous',
+                change=dict(id=change_id, category=events[0]['category'] if len(events)==1 else MULTIPLE if several and not unsupported else 'ambiguous',
                             schema_path=schema_path, old_schema=old_schema, new_schema=new_schema),
                 intended_behavior=intended_behavior)
 

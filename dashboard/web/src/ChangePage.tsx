@@ -85,7 +85,8 @@ function Loaded({ change, next, onReview }: { change: Detail; next: Summary | nu
     }))
   }
 
-  const removed = /(removed|retired)$/.test(change.events[0]?.category ?? '')
+  const several = change.events.length > 1
+  const removed = !several && /(removed|retired)$/.test(change.events[0]?.category ?? '')
   const heading = change.title.after ?? change.case
   const size = Math.max(heading.length, change.title.before?.length ?? 0)
   const schemaLines = change.title.before ? [] : change.shared.schema.flatMap((f) => f.lines)
@@ -107,9 +108,16 @@ function Loaded({ change, next, onReview }: { change: Detail; next: Summary | nu
             </ul>
           )}
           <p>
-            <b>{labelOf(change.label)}.</b> {change.message ? `${change.message.split('.').pop()}${change.field_number ? `, field ${change.field_number}` : ''}. ` : ''}
-            {change.events[0] ? sentence(change.events[0].reason) : ''}
+            <b>{labelOf(change.label)}.</b> {change.message ? `${change.message.split('.').pop()}${change.field_number && !several ? `, field ${change.field_number}` : ''}. ` : ''}
+            {several ? `${change.events.length} changes in one edit:` : change.events[0] ? sentence(change.events[0].reason) : ''}
           </p>
+          {several && (
+            <ul className="changes">
+              {change.events.map((e, i) => (
+                <li key={i}><b>{e.title.before ? `${e.title.before} → ${e.title.after}` : e.title.after}{e.field_number ? `, field ${e.field_number}` : ''}.</b> {labelOf(e.label)}. {sentence(e.reason)}</li>
+              ))}
+            </ul>
+          )}
           <p>{change.source === 'model' ? 'Drafted by the AI model.' : change.source === 'recipe' ? 'Drafted by a fixed recipe, not the AI model.' : 'No patch was drafted.'}</p>
         </div>
         {change.samples && (

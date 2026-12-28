@@ -39,6 +39,8 @@ CASES = {
     'pubsub-utf8': ('pubsub-identifier-utf8', 'deterministic_utf8_v2'),
 }
 
+# Several changes in one schema edit. Kept apart from the 20-case benchmark.
+CASES.update({name: (name, 'deterministic_combined') for name in ('telemetry-rename-pair', 'telemetry-rename-precision')})
 CASES.update({name: (name, 'deterministic_fresh') for name in FRESH_PROFILES})
 
 

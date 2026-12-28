@@ -24,7 +24,7 @@ export type RuntimeEvidence = {
   trip: { state: State; passed: number; total: number }; behavior: { state: State; per_runtime: number | null }
 }
 export type Detail = Summary & {
-  message: string | null; field_number: number | null; events: { category: string; label: string; reason: string }[]; unsupported: unknown[]
+  message: string | null; field_number: number | null; events: { category: string; label: string; reason: string; title: { before: string | null; after: string | null }; field_number: number | null }[]; unsupported: unknown[]
   comment_changes: { element: string; old_comment: string; new_comment: string }[]; intended_behavior: string | null
   rationale: string | null; confidence: number | null; error: string | null; unit: { state: State; passed: number | null; skipped: number }; has_log: boolean
   samples: { field: string; flag: 'speeding' | 'in_stock'; rows: { input: number | null; value: unknown; flag: boolean }[] } | null

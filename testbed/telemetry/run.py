@@ -13,7 +13,9 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-VALIDATION_COUNTS = {'rename': 24, 'precision': 33, 'units': 24, 'quantized': 36, 'message-rename': 24, 'tag-move': 24, 'json-key': 24}
+VALIDATION_COUNTS = {'rename': 24, 'precision': 33, 'units': 24, 'quantized': 36, 'message-rename': 24, 'tag-move': 24, 'json-key': 24,
+                     'rename-pair': 24, 'rename-precision': 33}
+DOUBLE_CASES = ('precision', 'rename-precision')
 ARTIFACTS = ('report.json', 'expected.json', 'python.json', 'typescript.json', 'csharp.json')
 
 
@@ -52,7 +54,7 @@ def requests(case="baseline"):
     # Strict >30 boundary is intentional.
     values = [('stopped', 0.0), ('below', 29.5), ('boundary', 30.0), ('above', 30.5),
               ('reverse', -1.0), ('車-α', 12.5), ('', 4.0), ('fast', 256.0)]
-    if case == 'precision':
+    if case in DOUBLE_CASES:
         values += [('fraction-above',30.0000001),('fraction-below',29.9999999),('wide',16777217.25)]
     result = []
     for vehicle, speed in values:
@@ -60,7 +62,7 @@ def requests(case="baseline"):
         wire_speed = speed * 3.6 if case == 'units' else speed
         wire = (b'\x0a' + bytes([len(encoded)]) + encoded if encoded else b'')
         if wire_speed:
-            wire += (b'\x11' + struct.pack('<d', wire_speed) if case == 'precision' else bytes([0x3d if case == 'tag-move' else 0x15]) + struct.pack('<f', wire_speed))
+            wire += (b'\x11' + struct.pack('<d', wire_speed) if case in DOUBLE_CASES else bytes([0x3d if case == 'tag-move' else 0x15]) + struct.pack('<f', wire_speed))
         result.append(dict(vehicle_id=vehicle, speed=speed, payload=base64.b64encode(wire).decode()))
     return result
 
@@ -72,8 +74,9 @@ def expected(case):
                 for vehicle, _, constructed, decoded in quantized_vectors()]
     if case != 'baseline' and case not in VALIDATION_COUNTS:
         raise ValueError('unknown telemetry oracle case')
-    key = {'rename':'ground_speed_mps','units':'speed_kph','json-key':'groundSpeed'}.get(case,'speed_mps')
-    return [dict(fields=dict(vehicle_id=r['vehicle_id'], **{key:struct.unpack('<f',struct.pack('<f',r['speed']*3.6))[0] if case=='units' else r['speed']}),
+    vehicle_key = 'asset_id' if case in ('rename-pair', 'rename-precision') else 'vehicle_id'
+    key = {'rename':'ground_speed_mps','rename-pair':'ground_speed_mps','units':'speed_kph','json-key':'groundSpeed'}.get(case,'speed_mps')
+    return [dict(fields=dict(**{vehicle_key:r['vehicle_id'], key:struct.unpack('<f',struct.pack('<f',r['speed']*3.6))[0] if case=='units' else r['speed']}),
                  speeding=r['speed'] > 30, constructed_payload=r['payload']) for r in requests(case)]
 
 
@@ -100,7 +103,7 @@ def run(root, output, case):
                        for pattern in ('runtimes/**/*.*', 'proto/**/*.proto', 'generated/**/*.*')
                        for p in root.glob(pattern) if p.is_file() and not any(
                            part in ('node_modules','dist','bin','obj','__pycache__') for part in p.relative_to(root).parts)},
-        runtime_cases=0, model_requests=0, scope='authored '+{'precision':'float64', 'quantized':'int32'}.get(case,'float32')+' cases; excludes arbitrary wire and mixed versions')
+        runtime_cases=0, model_requests=0, scope='authored '+{'precision':'float64', 'rename-precision':'float64', 'quantized':'int32'}.get(case,'float32')+' cases; excludes arbitrary wire and mixed versions')
     wanted = expected(case)
     (output/'expected.json').write_text(json.dumps(dict(requests=requests(case), results=wanted),indent=2)+'\n')
     python = root/'.venv'/('Scripts/python.exe' if os.name == 'nt' else 'bin/python')

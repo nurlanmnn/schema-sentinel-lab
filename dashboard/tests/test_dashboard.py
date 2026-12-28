@@ -57,6 +57,17 @@ class DashboardTests(unittest.TestCase):
         (folder / 'run/proposal/validated.patch').write_text(PATCH)
         export(folder / 'run', folder / 'review')
 
+    def test_every_change_in_one_edit_is_listed(self):
+        path = self.root / 'suite/good/run/detector.json'
+        detector = json.loads(path.read_text())
+        detector['events'].append(dict(category='field_type_changed', old_name='mass', new_name='mass', field_number=3))
+        detector['event_compatibility'] = [dict(category='field_renamed', label='renaming', reason='one'),
+                                           dict(category='field_type_changed', label='breaking', reason='two')]
+        path.write_text(json.dumps(detector))
+        events = self.client.get('/api/change', params=dict(id='suite/good')).json()['events']
+        self.assertEqual([(e['title'], e['field_number'], e['reason']) for e in events],
+                         [(dict(before='speed_mps', after='speed_kph'), 2, 'one'), (dict(before=None, after='mass'), 3, 'two')])
+
     def decide(self, identity='suite/good', runtime='python', decision='approve', **extra):
         manifest = self.root / identity / 'review/manifest.json'
         body = dict(dict(evidence=hashlib.sha256(manifest.read_bytes()).hexdigest(), runtime=runtime, decision=decision, reviewer='SYNTHETIC TEST', acknowledged=True), **extra)

@@ -17,7 +17,7 @@ from patchgen.generator import command, save, ContractError, require, safe_path,
 
 ROOT = Path(__file__).resolve().parents[1]
 # Source files hashed and copied into every run so its output records the exact code used.
-IMPLEMENTATION_FILES = ('fresh_cases.py','fresh_oracle.py','fresh_manifest.py','detector.py','locator.py','python_bindings.py','runtime_inventory.py','source_spellings.py','typescript_bindings.py','binding_analysis.py','pipeline.py','adapter.py','generator.py','anchor_edits.py','feedback_blocks.py','rename_tokens.py','rename_roles.py','type_utf8.py','remove_name.py','type_precision.py','telemetry_units.py','inventory_width.py','stock_release.py','inventory_presence.py','inventory_labels.py','inventory_reservation.py','telemetry_quantized.py','inventory_state_rename.py','telemetry_message_rename.py','telemetry_metadata.py','inventory_evolution.py','openrouter_client.py','nvidia_client.py')
+IMPLEMENTATION_FILES = ('fresh_cases.py','fresh_oracle.py','fresh_manifest.py','detector.py','locator.py','python_bindings.py','runtime_inventory.py','source_spellings.py','typescript_bindings.py','binding_analysis.py','pipeline.py','adapter.py','generator.py','anchor_edits.py','feedback_blocks.py','rename_tokens.py','rename_roles.py','type_utf8.py','remove_name.py','type_precision.py','telemetry_units.py','inventory_width.py','stock_release.py','inventory_presence.py','inventory_labels.py','inventory_reservation.py','telemetry_quantized.py','inventory_state_rename.py','telemetry_message_rename.py','telemetry_metadata.py','inventory_evolution.py','combined.py','openrouter_client.py','nvidia_client.py')
 
 
 def run(case, output, generate=False, response=None, strategy="candidate_edits", local_codegen=False, model="ministral-3:8b", feedback=None, backend="ollama"):
@@ -66,6 +66,9 @@ def run(case, output, generate=False, response=None, strategy="candidate_edits",
             truth['runtime_sites'] = [dict(path=f['path'],lines=[p['start_line'] for p in f['positions']]) for f in truth['runtime_sites']]
         metrics = coverage(truth,locator)
         metrics['classification_correct'] = detector['change']['category'] == truth.get('category', 'field_removed' if profile_name == 'entity-name-removal' else None)
+        if 'changes' in truth:
+            metrics['classification_correct'] &= truth['changes'] == [
+                [event['category'], event.get('old_name')] for event in detector['events']]
         save(output/'measurement.json',metrics)
     report = dict(status='adapted',implementation=implementation,measurement=metrics,human_approval_required=True,
                   source_revision=case['source_revision'],scope='runtime syntax candidates; no receiver-type or semantic completeness proof')
@@ -139,7 +142,7 @@ def main():
     parser.add_argument('--backend', choices=('ollama','openrouter','nvidia','amd','selfhosted'),default='ollama')
     parser.add_argument('--local-codegen',action='store_true',help='explicit pinned local alternative to remote Buf plugins')
     parser.add_argument('--review-output',type=Path,help='export portable human-review evidence after a proposal run; must be outside pipeline output')
-    parser.add_argument('--strategy',choices=('deterministic_fresh',*INVENTORY_EVOLUTION_STRATEGIES,'deterministic_telemetry_metadata','deterministic_telemetry_message_rename','deterministic_inventory_state_rename','deterministic_telemetry_quantized','deterministic_inventory_reservation','deterministic_inventory_labels','deterministic_inventory_presence','deterministic_inventory_stock_release','deterministic_inventory_width','deterministic_inventory_zigzag','candidate_edits','candidate_semantic_edits','candidate_blocks','candidate_semantic_blocks','candidate_feedback_blocks','candidate_semantic_feedback_blocks','syntax_rename','syntax_rename_roles','deterministic_rename_roles','deterministic_utf8_v2','deterministic_remove_name_v1','deterministic_telemetry_precision','deterministic_telemetry_units'),default='candidate_edits')
+    parser.add_argument('--strategy',choices=('deterministic_fresh','deterministic_combined',*INVENTORY_EVOLUTION_STRATEGIES,'deterministic_telemetry_metadata','deterministic_telemetry_message_rename','deterministic_inventory_state_rename','deterministic_telemetry_quantized','deterministic_inventory_reservation','deterministic_inventory_labels','deterministic_inventory_presence','deterministic_inventory_stock_release','deterministic_inventory_width','deterministic_inventory_zigzag','candidate_edits','candidate_semantic_edits','candidate_blocks','candidate_semantic_blocks','candidate_feedback_blocks','candidate_semantic_feedback_blocks','syntax_rename','syntax_rename_roles','deterministic_rename_roles','deterministic_utf8_v2','deterministic_remove_name_v1','deterministic_telemetry_precision','deterministic_telemetry_units'),default='candidate_edits')
     parser.add_argument('--feedback',type=Path,help='explicit feedback for a separately measured live feedback attempt')
     parser.add_argument('--response',type=Path,help='explicit offline evaluator replay, not model success')
     args = parser.parse_args()

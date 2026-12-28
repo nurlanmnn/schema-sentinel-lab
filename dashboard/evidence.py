@@ -160,8 +160,10 @@ def samples(proposal_folder, report, name):
             outputs = [json.loads(read(folder / f'{runtime}.json')['stdout']) for runtime in RUNTIMES]
             if any(output != given['results'] for output in outputs):
                 return None
-            keys = [key for key in given['results'][-1]['fields'] if key != subject]
-            key = next((k for k in keys if k == name or kind == 'telemetry' or (k == 'state_label' and str(name).isupper())), None)
+            last = given['results'][-1]['fields']
+            keys = [key for key in last if key != subject]
+            # The telemetry identifier can be renamed, so pick the measured number by its type.
+            key = next((k for k in keys if k == name or (kind == 'telemetry' and type(last[k]) in (int, float)) or (k == 'state_label' and str(name).isupper())), None)
             if key is None:
                 return None  # the saved values do not involve what changed
             rows = {}
@@ -232,7 +234,9 @@ def detail(identity, folder):
                       edited=(f['path'], p['start_line']) in edited)
                  for f in locator.get('files', []) if f.get('language') == name for p in f.get('positions', [])]
         runtimes[name] = dict(files=grouped[name], sites=sites, build=log['build'][name], trip=log['trips'][name], behavior=checked)
-    return dict(result, message=(detector.get('events') or [{}])[0].get('message'), events=detector.get('event_compatibility', []),
+    return dict(result, message=(detector.get('events') or [{}])[0].get('message'), events=[
+                    dict(label, title=title(event), field_number=event.get('field_number'))
+                    for event, label in zip(detector.get('events') or [], detector.get('event_compatibility') or [])],
                 field_number=(detector.get('events') or [{}])[0].get('field_number'),
                 unsupported=detector.get('unsupported', []), comment_changes=detector.get('comment_changes', []),
                 intended_behavior=detector.get('intended_behavior'), old_schema=change.get('old_schema'),

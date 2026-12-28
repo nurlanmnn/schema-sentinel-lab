@@ -175,6 +175,7 @@ STRATEGY_VERSIONS['candidate_semantic_edits']='3.0-semantic'
 STRATEGY_VERSIONS['candidate_feedback_blocks']='2.9-feedback'
 STRATEGY_VERSIONS['candidate_semantic_feedback_blocks']='3.1-feedback'
 STRATEGY_VERSIONS['deterministic_fresh'] = 'host-fresh/1.0'
+STRATEGY_VERSIONS['deterministic_combined'] = 'host-combined/1.0'
 
 FEEDBACK_STRATEGIES = ('candidate_feedback_blocks', 'candidate_semantic_feedback_blocks')
 
@@ -608,6 +609,8 @@ VALIDATION_PROFILES = {
     'inventory-quantity-zigzag': ('inventory-quantity-zigzag', None),
     'telemetry-speed-units': ('telemetry-speed-units', None),
     'telemetry-tag-move': ('telemetry-tag-move', None),
+    'telemetry-rename-pair': ('telemetry-rename-pair', None),
+    'telemetry-rename-precision': ('telemetry-rename-precision', None),
     'telemetry-json-key': ('telemetry-json-key', None),
     'telemetry-message-rename': ('telemetry-message-rename', None),
     'telemetry-speed-quantized': ('telemetry-speed-quantized', None),
@@ -639,6 +642,8 @@ TELEMETRY_VALIDATION_CASES = {
     'telemetry-tag-move': 'tag-move',
     'telemetry-json-key': 'json-key',
     'telemetry-message-rename': 'message-rename',
+    'telemetry-rename-pair': 'rename-pair',
+    'telemetry-rename-precision': 'rename-precision',
     'telemetry-speed-quantized': 'quantized',
 }
 PUBSUB_ARTIFACTS = ('report.json', 'expected.json', 'broker-state.json', 'python.log', 'typescript.log', 'csharp.log')
@@ -831,7 +836,7 @@ def main():
     metadata_strategy = args.strategy == 'deterministic_telemetry_metadata'
     if metadata_strategy:
         (output/'telemetry-metadata-source.py').write_bytes(Path(__file__).with_name('telemetry_metadata.py').read_bytes())
-    report = {'status':'failed','human_approval_required':True,'mode':'offline_replay' if args.response else ('deterministic_proposal' if inventory_migration or metadata_strategy or args.strategy == 'deterministic_fresh' or args.strategy in ('deterministic_rename_roles','deterministic_utf8_v2','deterministic_remove_name_v1','deterministic_telemetry_precision','deterministic_telemetry_units','deterministic_telemetry_quantized','deterministic_telemetry_message_rename') else 'live_model'),
+    report = {'status':'failed','human_approval_required':True,'mode':'offline_replay' if args.response else ('deterministic_proposal' if inventory_migration or metadata_strategy or args.strategy in ('deterministic_fresh','deterministic_combined') or args.strategy in ('deterministic_rename_roles','deterministic_utf8_v2','deterministic_remove_name_v1','deterministic_telemetry_precision','deterministic_telemetry_units','deterministic_telemetry_quantized','deterministic_telemetry_message_rename') else 'live_model'),
               'prompt_version':STRATEGY_VERSIONS[args.strategy],'strategy':args.strategy,'backend':args.backend,
               'generator_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'oracle_sha256':hashlib.sha256(Path(__file__).with_name('oracle.py').read_bytes()).hexdigest()}
@@ -861,6 +866,11 @@ def main():
             Path(__file__).with_name(inventory_policy).read_bytes()).hexdigest()
     if metadata_strategy:
         report['telemetry_metadata_sha256'] = hashlib.sha256((output/'telemetry-metadata-source.py').read_bytes()).hexdigest()
+    if args.strategy == 'deterministic_combined':
+        for name in ('combined.py', 'type_precision.py'):
+            raw = Path(__file__).with_name(name).read_bytes()
+            (output/(name.removesuffix('.py').replace('_', '-') + '-source.py')).write_bytes(raw)
+            report[name.removesuffix('.py') + '_sha256'] = hashlib.sha256(raw).hexdigest()
     if args.backend in ('openrouter', 'nvidia', 'amd', 'selfhosted'):
         raw = Path(__file__).with_name(args.backend + '_client.py').read_bytes()
         (output/(args.backend + '-client-source.py')).write_bytes(raw)
@@ -962,6 +972,9 @@ def main():
             raise ContractError('this change requires its pinned deterministic strategy')
         if args.strategy == 'deterministic_fresh' and not args.response:
             from patchgen.fresh_cases import propose
+            proposal = propose(case, output)
+        elif args.strategy == 'deterministic_combined' and not args.response:
+            from patchgen.combined import propose
             proposal = propose(case, output)
         elif args.strategy in INVENTORY_EVOLUTION_STRATEGIES:
             from patchgen.inventory_evolution import propose
