@@ -148,6 +148,7 @@ federation.
 | SP-1 | The dashboard accepts connections only from the same computer | Ours | Met when started with `run_dashboard.py` |
 | SP-2 | API keys are kept outside the repository, and removed from saved responses and errors | Ours | Met |
 | SP-3 | Reviewer names are recorded | Ours | Met, but nobody checks who typed the name |
+| SP-4 | Local test services accept connections only from the same computer | Ours | Partly met. The TypeScript service also accepts them from the network |
 
 ## 7. What we must deliver
 
@@ -161,7 +162,7 @@ This is section 7 of the proposal.
 | [Evaluation report](evaluation/evaluation-report.md) | Draft. Held-out and human results are missing |
 | [Recommendation memo](evaluation/recommendation-memo.md) | Draft |
 | Requirements specification | This draft |
-| Design document with UML component and sequence diagrams | Not written |
+| [Design document](design.md) with UML component and sequence diagrams | Draft |
 | [Test plan and results](evaluation/test-plan-and-results.md) | Draft |
 | [User guide](user-guide.md) and [installation guide](installation-guide.md) | Written |
 | Live showcase, slides and video | Not started |

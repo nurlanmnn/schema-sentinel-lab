@@ -226,7 +226,7 @@ change category and propagation time, use `evaluation_report.py`
 ([results](docs/evaluation/results.md), [draft report](docs/evaluation/evaluation-report.md),
 [draft memo](docs/evaluation/recommendation-memo.md),
 [test plan and results](docs/evaluation/test-plan-and-results.md),
-[requirements](docs/requirements.md)). New here? Start with the
+[requirements](docs/requirements.md), [design](docs/design.md)). New here? Start with the
 [installation guide](docs/installation-guide.md) and [user guide](docs/user-guide.md). More detail is in
 [docs/patch-generation/](docs/patch-generation/): [demo](docs/patch-generation/demo.md),
 [review](docs/patch-generation/review.md) and [contract](docs/patch-generation/contract.md).
