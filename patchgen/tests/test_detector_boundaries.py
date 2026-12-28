@@ -2,6 +2,7 @@
 import copy
 import unittest
 from patchgen.detector import compare, descriptor, detect
+from patchgen.generator import ContractError
 from patchgen.locator import enum_symbols
 
 
@@ -201,3 +202,10 @@ class DescriptorBoundaryTests(unittest.TestCase):
                        'message Sample { int32 total=1; } service Rpc { rpc Call(Sample) returns (Sample); }'):
             with self.subTest(schema=schema):
                 self.assertTrue(compare(old, build('syntax="proto3"; ' + schema))[1])
+
+    def test_invalid_schema_is_refused_with_its_file_and_line(self):
+        valid = 'syntax="proto3";\nmessage Packet { string label=1; }\n'
+        invalid = valid.replace('=1', '=')
+        for pair in ((valid, invalid), (invalid, valid)):
+            with self.subTest(new=pair[1]), self.assertRaisesRegex(ContractError, r'model\.proto:2:'):
+                detect(*pair, 'model.proto', 'a'*40, 'change', 'Keep behavior')
