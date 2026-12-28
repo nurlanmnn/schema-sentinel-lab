@@ -12,7 +12,7 @@ from testbed.telemetry.run import ARTIFACTS as TELEMETRY_FILES, VALIDATION_COUNT
 
 ARTIFACTS = ('input.json','request.json','report.json','provenance.json','detector.json','locator.json',
              'measurement.json','implementation.json','proposal/report.json','proposal/assembly.json',
-             'proposal/inventory-width-source.py','proposal/inventory-zigzag-source.py','proposal/inventory-stock-release-source.py','proposal/inventory-presence-source.py','proposal/inventory-labels-source.py','proposal/inventory-reservation-source.py','proposal/inventory-packed-bins-source.py','proposal/inventory-routing-oneof-source.py','proposal/inventory-state-retirement-source.py','proposal/inventory-state-rename-source.py','proposal/proposal.json','proposal/proposal.patch','proposal/validated.patch','proposal/type-precision-source.py','proposal/telemetry-units-source.py','proposal/telemetry-quantized-source.py','proposal/telemetry-message-rename-source.py','proposal/telemetry-metadata-source.py','proposal/openrouter-client-source.py','proposal/nvidia-client-source.py',
+             'proposal/inventory-width-source.py','proposal/inventory-zigzag-source.py','proposal/inventory-stock-release-source.py','proposal/inventory-presence-source.py','proposal/inventory-labels-source.py','proposal/inventory-reservation-source.py','proposal/inventory-packed-bins-source.py','proposal/inventory-routing-oneof-source.py','proposal/inventory-state-retirement-source.py','proposal/inventory-state-rename-source.py','proposal/proposal.json','proposal/proposal.patch','proposal/validated.patch','proposal/type-precision-source.py','proposal/telemetry-units-source.py','proposal/telemetry-quantized-source.py','proposal/telemetry-message-rename-source.py','proposal/telemetry-metadata-source.py','proposal/combined-source.py','proposal/openrouter-client-source.py','proposal/nvidia-client-source.py',
              'proposal/validation.log','proposal/validation-profile.json','proposal/validation-tests.patch')
 PUBSUB_REVIEW_ARTIFACTS = tuple('proposal/pubsub/' + name for name in PUBSUB_ARTIFACTS) + tuple(
     'proposal/pubsub-harness/testbed/pubsub/' + name for name in ('run.py', 'broker.py', 'topics.json'))
@@ -131,6 +131,12 @@ def check_host_evidence(root, report, available=None):
         required(('proposal/type-precision-source.py',))
         if sha(artifact_path(root,'proposal/type-precision-source.py').read_bytes()) != report.get('type_precision_sha256'):
             raise ContractError('precision policy source hash mismatch')
+    if report.get('strategy') == 'deterministic_combined':
+        for name in ('combined', 'type_precision'):
+            path = 'proposal/' + name.replace('_', '-') + '-source.py'
+            required((path,))
+            if sha(artifact_path(root, path).read_bytes()) != report.get(name + '_sha256'):
+                raise ContractError('combined recipe source hash mismatch')
     if report.get('strategy') == 'deterministic_telemetry_units':
         required(('proposal/telemetry-units-source.py',))
         if sha(artifact_path(root,'proposal/telemetry-units-source.py').read_bytes()) != report.get('telemetry_units_sha256'):

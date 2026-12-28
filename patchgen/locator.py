@@ -261,17 +261,44 @@ def scan_enum(text, language, symbols, label='Enum'):
                  resolution='candidate') for line, found in sorted(lines.items())], warnings, error
 
 
+def scan_events(text, language, events, schema_path, source_path):
+    """Scan each change separately, then merge candidates that share a line."""
+    merged, warnings, limitations, failed = {}, [], [], False
+    for event in events:
+        positions, issues, error = scan(text, language, event['old_name'], event=event)
+        identity = (schema_path, event['message'])
+        positions, limits = attach_bindings(text, language, event, POLICY.get(identity), positions, error,
+            schema_path=schema_path, source_path=source_path, typescript_policy=TYPESCRIPT_POLICY.get(identity))
+        failed |= error
+        warnings.extend(issue for issue in issues if issue not in warnings)
+        limitations.extend(item for item in limits if item not in limitations)
+        for position in positions:
+            position['reason'] = event['old_name'] + ': ' + position['reason']
+            held = merged.setdefault(position['start_line'], position)
+            if held is position:
+                continue
+            held['reason'] += '; ' + position['reason']
+            if position['resolution'] == 'candidate':
+                held['resolution'] = 'candidate'
+            if 'binding_evidence' in position:
+                held['binding_evidence'] = held.get('binding_evidence', []) + position['binding_evidence']
+                held['required_reference'] = held.get('required_reference', False) or position['required_reference']
+    return [merged[line] for line in sorted(merged)], warnings, failed, limitations
+
+
 def locate(repo, detector, *, added_field_policy_anchor=None):
     revision = detector['source_revision']
     entries = inventory(repo, revision)
-    record = dict(adapter_version='1.0', producer='independent-tree-sitter-locator/1.11',
+    record = dict(adapter_version='1.0', producer='independent-tree-sitter-locator/1.12',
                   scan_manifest_version='1.1', runtime_inventory=entries, source_revision=revision, change_id=detector['change']['id'],
                   old_schema_sha256=detector['old_schema_sha256'], status='partial', files=[], scanned=[], issues=[],
                   resolution_scope='syntax candidates; binding evidence is separate and bounded; conservative cross-version matches')
     record['issues'].extend(dict(path=e['path'], reason=e['disposition']) for e in blocking_entries(entries))
     if detector['status'] != 'complete':
         record['issues'].append('detector incomplete'); return record
-    event = detector['events'][0]
+    events = detector['events']
+    several = len(events) > 1
+    event = events[0]
     enum = None
     if 'old_name' not in event:
         enum = enum_symbols(detector)
@@ -304,16 +331,24 @@ def locate(repo, detector, *, added_field_policy_anchor=None):
         assumptions=['Generated module imports follow the declared policy; no runtime monkeypatching.',
                      'No cross-function value capture, branch merge, annotation/cast or whole-program type proof; TS follows const only.'],
         dynamic_subscript_scope='possible same-file named literal keys or entity/decoded receiver spelling; unknown arbitrary receivers/compound keys unsupported')
+    if several:
+        record['binding_policy']['changes'] = [
+            dict(old_name=e['old_name'], python=POLICY.get((detector['change']['schema_path'], e['message'])),
+                 typescript=TYPESCRIPT_POLICY.get((detector['change']['schema_path'], e['message']))) for e in events]
     for entry in entries:
         if entry['disposition'] != 'source':
             continue
         path, language = entry['path'], entry['language']
         text = command(['git','show',revision+':'+path],repo)
-        positions, warnings, error = (scan_enum(text,language,enum['symbols']) if enum else
-                                      scan(text,language,field,event=event))
+        if several:
+            positions, warnings, error, limitations = scan_events(text, language, events, detector['change']['schema_path'], path)
+            record.setdefault('binding_limitations', []).extend(dict(path=path, detail=item) for item in limitations)
+        else:
+            positions, warnings, error = (scan_enum(text,language,enum['symbols']) if enum else
+                                          scan(text,language,field,event=event))
         if oneof:
             positions, warnings, error = scan_enum(text, language, event['member_names'], label='Oneof')
-        if not enum and not addition and not message_rename and not oneof:
+        if not several and not enum and not addition and not message_rename and not oneof:
             positions, limitations = attach_bindings(text, language, event, policy, positions, error,
                                                     schema_path=detector['change']['schema_path'], source_path=path)
             record.setdefault('binding_limitations', []).extend(dict(path=path, detail=item) for item in limitations)

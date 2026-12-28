@@ -162,6 +162,10 @@ refused, there is no patch, and nothing is tested.
 
 The first failure stops the gate. The model never chooses a command.
 
+**Several changes in one edit:** the locator scans once for each change and joins the lines. The recipe
+(`patchgen/combined.py`) finds the edits for each change in the original source and merges them. It refuses edits that
+overlap.
+
 ## 5. Sequence: publish and subscribe
 
 ```mermaid
@@ -284,8 +288,8 @@ The [patch contract](patch-generation/contract.md) lists the fields of the reque
 ## 10. Security
 
 - The dashboard and the broker accept connections only from the same computer.
-- **The TypeScript service accepts connections from the network while it runs.** In local tests, the Python and C#
-  services do not. It handles only test data, but it should be limited to the same computer too.
+- In local tests, the current services do the same. **The benchmark builds older versions of the TypeScript service, and
+  those accept connections from the network while they run.** They handle only test data.
 - The locked model is reached through a local address and a tunnel to our GPU server. Older options in the code can send
   prompts to outside providers, so do not use them with private code.
 - The dashboard refuses changes sent by other websites. It has no accounts, so a reviewer's name is not checked.
@@ -294,7 +298,8 @@ The [patch contract](patch-generation/contract.md) lists the fields of the reque
 
 ## 11. Known limits
 
-- One supported change for each schema edit, in one schema file.
+- One schema file at a time. An edit can hold several renames, removals and type changes of different fields, but the
+  recipe drafts only renames and one type change ([0049](decisions/0049-several-changes-in-one-edit.md)).
 - Three languages. C# lines are found by syntax only, without proof that they use the changed field.
   The proof for Python and TypeScript covers common code shapes, not all of them.
 - Only the kinds of change that have a rule, and a stated intended behavior. The tool does not work out units or meaning.

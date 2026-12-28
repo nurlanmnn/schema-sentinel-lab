@@ -1,0 +1,9 @@
+{
+  "profile_version": "1.0",
+  "source_revision": "3fe9f2d0512812216f47c1b89c7e9bd28e102d57",
+  "change_id": "telemetry-rename-precision",
+  "new_schema_sha256": "27a8d77cfae2c9cfac770cf69f5e27b2535b77009ae14a1f6fb64f08534512ad",
+  "test_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "allowed_test_paths": [],
+  "telemetry_case": "rename-precision"
+}

@@ -82,7 +82,7 @@ if (process.argv.includes("--inventory")) {
       response.writeHead(400, { "content-type": "application/json" });
       response.end(JSON.stringify({ error: String(error) }));
     }
-  }).listen(Number(process.env.PORT ?? "8001"), "0.0.0.0");
+  }).listen(Number(process.env.PORT ?? "8001"), process.env.HOST ?? "0.0.0.0");
 } else {
   const version = process.argv.includes("--v2") ? "v2" : "v1";
   const bytes = version === "v1"

@@ -1,0 +1,9 @@
+{
+  "profile_version": "1.0",
+  "source_revision": "3fe9f2d0512812216f47c1b89c7e9bd28e102d57",
+  "change_id": "telemetry-rename-pair",
+  "new_schema_sha256": "bf7fbbe2f540d07a73f9ed9bb9f5d7689edf8ea4c993a89dcce7ff5e98ff628f",
+  "test_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "allowed_test_paths": [],
+  "telemetry_case": "rename-pair"
+}

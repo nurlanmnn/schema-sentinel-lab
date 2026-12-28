@@ -4,7 +4,7 @@ This document says what Schema Sentinel must do and whether it does it today. It
 specification" item in section 7 of the sponsor's proposal. The sponsor has not reviewed it yet.
 
 **Status in one line:** the full path from schema change to human review works on our small testbed. The main gaps are
-schema edits with several changes, some kinds of enumeration change, a license file, and measurements that need people.
+added fields in edits with several changes, some kinds of enumeration change, a license file, and measurements that need people.
 
 ## 1. Purpose
 
@@ -68,7 +68,7 @@ federation.
 | CD-5 | Say so when a change is not understood, and never guess | Must | Story | T1 | Met |
 | CD-6 | Detect changes to enumeration values | Must | 4.1 | T1, T4 | Partly met. Inside the Protobuf file, it handles a value added, renamed or retired, and stops at other changes. It does not read a separate enumeration table |
 | CD-7 | Flag a changed comment, because it may hold a unit or meaning | Should | Ours, towards 4.2 | T1 | Met. It does not work out what the comment means |
-| CD-8 | Handle several changes in one schema edit | Should | Ours | T1 | Partly met. It lists the ones it supports, then stops before drafting |
+| CD-8 | Handle several changes in one schema edit | Should | Ours | T1 | Partly met. Renames, removals and type changes of different fields are located together. The recipe drafts renames and one type change ([0049](decisions/0049-several-changes-in-one-edit.md)). Not measured with the model |
 
 ### Impact locator
 
@@ -148,7 +148,7 @@ federation.
 | SP-1 | The dashboard accepts connections only from the same computer | Ours | Met when started with `run_dashboard.py` |
 | SP-2 | API keys are kept outside the repository, and removed from saved responses and errors | Ours | Met |
 | SP-3 | Reviewer names are recorded | Ours | Met, but nobody checks who typed the name |
-| SP-4 | Local test services accept connections only from the same computer | Ours | Partly met. The TypeScript service also accepts them from the network |
+| SP-4 | Local test services accept connections only from the same computer | Ours | Partly met. The TypeScript service is fixed, but the benchmark builds older versions of it that still accept them from the network |
 
 ## 7. What we must deliver
 
@@ -180,7 +180,7 @@ This is section 7 of the proposal.
 | --- | --- | --- |
 | No license file in the repository | C3 | The team picks Apache 2.0 or MIT |
 | Other enumeration changes, and a separate table | CD-6 | The team. The proposal calls Protobuf plus a table "sufficient", so ask the sponsor if a table is needed |
-| Several changes in one edit | CD-8 | The team |
+| Added fields in an edit with several changes, and a model measurement | CD-8 | The team |
 | Sponsor's cases | BE-2 | The sponsor sends them |
 | Held-out cases | BE-4, Q-3 | A teammate who has not seen the model's answers |
 | Human timing and acceptance | BE-5, BE-7, Q-5 | One person makes a change by hand, and people review the patches |

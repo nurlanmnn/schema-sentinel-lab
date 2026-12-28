@@ -1,0 +1,10 @@
+{
+  "source_revision": "3fe9f2d0512812216f47c1b89c7e9bd28e102d57",
+  "change": {
+    "id": "telemetry-rename-pair",
+    "schema_path": "proto/telemetry/vehicle.proto",
+    "old_schema": "syntax = \"proto3\";\npackage simulation.telemetry;\nmessage VehicleTelemetry {\n  string vehicle_id = 1;\n  // Ground speed in meters per second.\n  float speed_mps = 2;\n}\n",
+    "new_schema": "syntax = \"proto3\";\npackage simulation.telemetry;\nmessage VehicleTelemetry {\n  string asset_id = 1;\n  // Ground speed in meters per second.\n  float ground_speed_mps = 2;\n}\n"
+  },
+  "intended_behavior": "Rename VehicleTelemetry.vehicle_id to asset_id on wire field 1. Observation key vehicle_id becomes asset_id. Request key vehicle_id stays. Rename speed_mps to ground_speed_mps on wire field 2. Observation key speed_mps becomes ground_speed_mps. The request key speed stays. Keep float32 meters per second and the strict speeding threshold greater than 30.0. Producer wire bytes do not change. Entity and inventory behavior is unchanged. Do not edit tests."
+}
