@@ -64,7 +64,7 @@ The IDs are ours. The text is shortened from sections 4.1 and 9 of the proposal.
 | --- | --- | --- | --- |
 | R1 | Three runtimes in two or more languages, one data model | T2, T3 | Pass |
 | R2 | Simple pub/sub with a schema-defined message | T1 (`test_pubsub`), T4 (the three `pubsub` cases) | Pass |
-| R3 | Classified, machine-readable change list | T1 (`test_detector_boundaries`, `test_compatibility`), T4, T5 | Pass for the changes we support. Some enumeration changes, separate enumeration tables and added fields in edits with several changes are not supported |
+| R3 | Classified, machine-readable change list | T1 (`test_detector_boundaries`, `test_compatibility`, `test_enum_changes`), T4, T5 | Pass for the changes we support. Separate enumeration tables and added fields in edits with several changes are not supported |
 | R4 | Impact locator that uses syntax, not text search | T1 (`test_pipeline`, `test_python_bindings`, `test_typescript_bindings`), T4, T5 | Pass, with one known miss in T5 |
 | R5 | Model drafts each edit, with a reason and a confidence score | T1 (`test_generator`, `test_anchor_edits`), T7, T8 | Pass. Confidence must be a valid number, but we have not checked it against results |
 | R6 | Every patch compiles, passes unit tests and passes a round trip | T4, T7, T8 | Pass. The gate has rejected real model mistakes |
@@ -113,7 +113,7 @@ The IDs are ours. The text is shortened from sections 4.1 and 9 of the proposal.
 | T1 testbed (29 tests) and T2 | GitHub, on Windows, macOS and Ubuntu | Pass |
 | T1 dashboard (17 tests) | GitHub, on Ubuntu | Pass |
 | T1 random-message and mixed-version checkers (14 tests) | GitHub, on Windows, macOS and Ubuntu | Pass |
-| T1 patch generation (382 tests) | GitHub, on Ubuntu, and our Mac | Pass |
+| T1 patch generation (395 tests) | GitHub, on Ubuntu, and our Mac | Pass |
 | T3, seed 1 and one random seed | GitHub, on Windows, macOS and Ubuntu | Pass |
 
 GitHub runs T1, T2 and T3 on every pull request and every change to `main`, and builds the dashboard page. It does

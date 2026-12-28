@@ -18,6 +18,7 @@ import threading
 import time
 import urllib.request
 from patchgen.request_failures import response_stage, transport_stage
+from testbed.inventory.run import runtime_count as inventory_count
 from testbed.telemetry.run import VALIDATION_COUNTS as TELEMETRY_COUNTS
 from patchgen.openrouter_client import MODEL as OPENROUTER_MODEL, MODELS as OPENROUTER_MODELS, ProviderHTTPError, ProviderIdentityError
 
@@ -157,7 +158,8 @@ INVENTORY_STRATEGIES = {'deterministic_inventory_width': 'width', 'deterministic
                         'deterministic_inventory_reservation': 'reservation',
                         'deterministic_inventory_state_rename': 'state-rename'}
 INVENTORY_EVOLUTION_STRATEGIES = {f'deterministic_inventory_{mode.replace("-", "_")}': mode
-                                  for mode in ('packed-bins', 'routing-oneof', 'state-retirement')}
+                                  for mode in ('packed-bins', 'routing-oneof', 'state-retirement',
+                                               'state-renumber', 'state-type-rename', 'state-expansion')}
 INVENTORY_STRATEGIES.update(INVENTORY_EVOLUTION_STRATEGIES)
 STRATEGY_VERSIONS.update({strategy: 'host-inventory-evolution/1.0' for strategy in INVENTORY_EVOLUTION_STRATEGIES})
 STRATEGY_VERSIONS['deterministic_telemetry_metadata'] = 'host-telemetry-metadata/1.0'
@@ -600,6 +602,9 @@ VALIDATION_PROFILES = {
     'inventory-packed-bins': ('inventory-packed-bins', None),
     'inventory-routing-oneof': ('inventory-routing-oneof', None),
     'inventory-state-retirement': ('inventory-state-retirement', None),
+    'inventory-state-renumber': ('inventory-state-renumber', None),
+    'inventory-state-type-rename': ('inventory-state-type-rename', None),
+    'inventory-state-expansion': ('inventory-state-expansion', None),
     'inventory-state-rename': ('inventory-state-rename', None),
     'inventory-reservation': ('inventory-reservation', None),
     'inventory-labels': ('inventory-labels', None),
@@ -632,6 +637,9 @@ INVENTORY_VALIDATION_CASES = {
     'inventory-packed-bins': 'packed-bins',
     'inventory-routing-oneof': 'routing-oneof',
     'inventory-state-retirement': 'state-retirement',
+    'inventory-state-renumber': 'state-renumber',
+    'inventory-state-type-rename': 'state-type-rename',
+    'inventory-state-expansion': 'state-expansion',
     'inventory-state-rename': 'state-rename',
     'inventory-reservation': 'reservation',
 }
@@ -744,7 +752,7 @@ def apply_and_validate(repo, case, proposal, output, run_checks, validation_prof
                 command([str(python), str(output/'inventory-oracle-source.py'), '--root', str(workspace),
                          '--case', validation_profile[0]['inventory_case'], '--output', str(output/'inventory')], workspace,log)
                 result = json.loads((output/'inventory/report.json').read_text())
-                if (result.get('status') != 'passed' or result.get('runtime_cases') != 48
+                if (result.get('status') != 'passed' or result.get('runtime_cases') != inventory_count(validation_profile[0]['inventory_case'])
                         or result.get('case') != validation_profile[0]['inventory_case']
                         or result.get('runtime_revision') != case['source_revision']):
                     raise ContractError('inventory validation did not retain passing evidence')
@@ -967,7 +975,10 @@ def main():
         pinned_mode = {'field_presence_added': 'presence', 'field_cardinality_changed': 'labels',
                        'field_added': 'reservation', 'enum_value_renamed': 'state-rename',
                        'field_packing_changed': 'packed-bins', 'fields_grouped_in_oneof': 'routing-oneof',
-                       'enum_value_retired': 'state-retirement'}.get(case['change']['category'])
+                       'enum_value_retired': 'state-retirement', 'enum_value_renumbered': 'state-renumber',
+                       'enum_type_renamed': 'state-type-rename'}.get(case['change']['category'])
+        if case['change']['id'] == 'inventory-state-expansion':
+            pinned_mode = 'state-expansion'  # several enumeration values, so the category is not specific
         if pinned_mode and case['change']['id'] not in FRESH_PROFILES and (inventory_migration != pinned_mode or args.response):
             raise ContractError('this change requires its pinned deterministic strategy')
         if args.strategy == 'deterministic_fresh' and not args.response:

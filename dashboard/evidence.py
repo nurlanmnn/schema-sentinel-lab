@@ -192,6 +192,10 @@ def clean(text):
 
 
 def title(event):
+    if 'new_number' in event:
+        return dict(before=f"{event['old_value']} = {event['number']}", after=f"{event['old_value']} = {event['new_number']}")
+    if 'new_type' in event and 'old_type' in event and 'new_enum' in event:
+        return dict(before=event['old_type'], after=event['new_type'])
     names = [event.get('old_name') or event.get('old_value'), event.get('new_name') or event.get('new_value')]
     if all(names) and names[0] != names[1]:
         return dict(before=names[0], after=names[1])

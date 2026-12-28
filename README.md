@@ -81,15 +81,15 @@ the change should mean.
   number** (their wire identity), not by name. That is how a rename shows up as
   `field_renamed` and not as a removal plus an addition.
 - Each recognized change becomes an **event** with a category such as `field_renamed`,
-  `field_removed`, `field_type_changed`, `field_added`, `enum_value_added`,
+  `field_removed`, `field_type_changed`, `field_added`, `enum_value_added`, `enum_value_renumbered`,
   `message_renamed` and so on. Anything it doesn't fully understand goes into an
   **`unsupported`** list instead of being guessed.
 - Each event also gets a **compatibility label**, using the sponsor's four classes:
   `breaking`, `renaming` (wire bytes unchanged, names change), `safe-additive` or
   `semantic-only` (only comments changed). The table is `COMPATIBILITY` in `detector.py`.
   The record's overall `compatibility` is the most severe label, or `unknown` if anything is unsupported.
-- `detect()` wraps it all into one record. Status is `complete` only when there is exactly
-  one supported event, nothing unsupported, and an intended-behavior sentence. Otherwise
+- `detect()` wraps it all into one record. Status is `complete` only when there is
+  one supported event (or several independent ones), nothing unsupported, and an intended-behavior sentence. Otherwise
   it is `partial` and later steps refuse to generate a patch.
 - It **never guesses meaning**, but it does report changed `.proto` comments
   (`comment_changes`, `semantic_review`). A change from m/s to km/h looks like a plain rename,

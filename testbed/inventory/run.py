@@ -9,7 +9,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ('baseline', 'width', 'zigzag', 'stock-release', 'presence', 'labels', 'reservation', 'state-rename',
-         'packed-bins', 'routing-oneof', 'state-retirement')
+         'packed-bins', 'routing-oneof', 'state-retirement', 'state-renumber', 'state-type-rename', 'state-expansion')
 ARTIFACTS = ('report.json', 'expected.json', 'python.json', 'typescript.json', 'csharp.json')
 
 
@@ -105,6 +105,25 @@ def state_rename_vectors():
             for sku, state, label in states for q in (-1, 0, 1, (1 << 31) - 1)]
 
 
+# Stock state number -> label that a consumer must report. Every other number is UNKNOWN.
+STATE_LABELS = {
+    'state-renumber': {0: 'UNSPECIFIED', 1: 'QUARANTINED', 2: 'QUARANTINED'},
+    'state-type-rename': {0: 'UNSPECIFIED', 1: 'QUARANTINED'},
+    'state-expansion': {0: 'UNSPECIFIED', 1: 'ON_HOLD', 2: 'DAMAGED', 3: 'RECALLED'},
+}
+
+
+def runtime_count(case):
+    """Fixed totals for three runtimes, so a shortened run cannot pass."""
+    return 84 if case in STATE_LABELS else 48
+
+
+def state_change_vectors(case):
+    labels = STATE_LABELS[case]
+    return [(f'state-{state}', state, labels.get(state, 'UNKNOWN'), q, q != -1)
+            for state in (0, 1, 2, 3, 4, 19, 127) for q in (-1, 0, 1, (1 << 31) - 1)]
+
+
 def append_wire(payload, suffix):
     return base64.b64encode(base64.b64decode(payload) + suffix).decode()
 
@@ -153,6 +172,10 @@ def requests(case='baseline'):
         return [dict(sku=sku, quantity='2', include_route=True, warehouse=out_wh, drop_zone=out_dz,
                      payload=append_wire(encode(sku, 1), destination_wire(in_wh, in_dz)))
                 for sku, in_wh, in_dz, out_wh, out_dz in routing_vectors()]
+    if case in STATE_LABELS:
+        return [dict(sku=sku, quantity=str(2 - q), include_state=include,
+                     payload=encode(sku, q, state=state))
+                for sku, state, _, q, include in state_change_vectors(case)]
     if case in ('state-rename', 'state-retirement'):
         return [dict(sku=sku, quantity=str(2 - q), include_state=include,
                      payload=encode(sku, q, state=state))
@@ -196,6 +219,10 @@ def expected(case):
         return [dict(fields=dict(sku=sku, quantity='1', warehouse=in_wh, drop_zone=in_dz), in_stock=True,
                      constructed_payload=append_wire(encode(sku, 2), destination_wire('' if out_dz else out_wh, out_dz)))
                 for sku, in_wh, in_dz, out_wh, out_dz in routing_vectors()]
+    if case in STATE_LABELS:
+        return [dict(fields=dict(sku=sku, quantity=str(q), **({'state_label': label} if include else {})),
+                     in_stock=state == 0 and q > 0, constructed_payload=encode(sku, 2 - q))
+                for sku, state, label, q, include in state_change_vectors(case)]
     if case in ('state-rename', 'state-retirement'):
         return [dict(fields=dict(sku=sku, quantity=str(q), **({'state_label': 'UNKNOWN' if case == 'state-retirement' and state == 1 else label} if include else {})),
                      in_stock=state == 0 and q > 0, constructed_payload=encode(sku, 2 - q))
