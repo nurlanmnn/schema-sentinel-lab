@@ -12,7 +12,7 @@ from patchgen import combined
 from patchgen.adapter import adapt
 from patchgen.detector import detect
 from patchgen.generator import ContractError
-from patchgen.locator import locate, scan_events
+from patchgen.locator import locate, scan, scan_events
 from dashboard.evidence import samples
 from testbed.telemetry.run import check_results, expected
 
@@ -84,6 +84,12 @@ class DetectorTests(unittest.TestCase):
         old = 'syntax="proto3"; package test; message A { string name=1; } message B { string name=1; }'
         new = old.replace('A { string name', 'A { string title').replace('B { string name', 'B { string label')
         self.assertEqual(detected(new, old)['status'], 'partial')
+
+
+class LocatorTests(unittest.TestCase):
+    def test_shorthand_uses_are_candidates(self):
+        found, _, _ = scan('const { vehicleId } = entity;\nconst copy = { vehicleId };\n', 'typescript', 'vehicle_id')
+        self.assertEqual([position['start_line'] for position in found], [1, 2])
 
 
 class AnalysisTests(unittest.TestCase):
@@ -193,6 +199,14 @@ class RecipeTests(unittest.TestCase):
             ('python', ("'vehicle_id': entity.vehicle_id", "'vehicle_id': entity.speed_mps"), 'unknown use'),
             ('typescript', ('speed_mps: entity.speedMps }', 'speed_mps: entity.speedMps, meta: { vehicle_id: "x" } }'), 'unknown use'),
             ('typescript', ('from "../../generated/ts/telemetry/vehicle"', 'from "../../other/vehicle"'), 'unknown use'),
+            # The name request is reused for the decoded message.
+            ('typescript', ('const fields =', 'const name = entity.vehicleId; { const request = entity; const copy = request.vehicleId; }\n    const fields ='), 'unknown use'),
+            ('typescript', ('const fields =', 'const name = entity.vehicleId; const copy = (request => request.vehicleId)(entity);\n    const fields ='), 'unknown use'),
+            ('typescript', ('const fields =', 'const { vehicleId } = entity;\n    const fields ='), 'unknown use'),
+            ('typescript', ('const fields =', 'const label = `vehicle_id ${entity.vehicleId}`;\n    const fields ='), 'unknown use'),
+            ('csharp', ('["vehicle_id"] = entity', '["""vehicle_id"""] = entity'), 'unknown use'),
+            ('csharp', ('["vehicle_id"] = entity', '[$"vehicle_id"] = entity'), 'unknown use'),
+            ('csharp', ('["vehicle_id"] = entity', '[@"vehicle_id"] = entity'), 'unknown use'),
             ('csharp', ('Simulation.Telemetry.VehicleTelemetry.Parser', 'Other.VehicleTelemetry.Parser'), 'unknown use'),
             ('csharp', ('new Simulation.Telemetry.VehicleTelemetry {', 'new Other.VehicleTelemetry {'), 'unknown use'),
             ('csharp', ('    public static void Run()', '    static string Other(Vehicle entity) => entity.VehicleId;\n    public static void Run()'), 'unknown use'),

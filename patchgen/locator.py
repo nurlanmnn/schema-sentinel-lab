@@ -148,7 +148,7 @@ def scan(text, language, field, *, event=None):
     for node in walk(tree.root_node):
         value = raw[node.start_byte:node.end_byte].decode()
         parent = node.parent
-        if node.type in ('identifier','property_identifier') and identifier_value(value, language) in variants:
+        if node.type in ('identifier','property_identifier','shorthand_property_identifier','shorthand_property_identifier_pattern') and identifier_value(value, language) in variants:
             if parent and parent.type not in ('comment','string','string_literal'):
                 lines.setdefault(node.start_point.row+1, set()).add(parent.type)
         if literal_string(node, raw, language) in keys:

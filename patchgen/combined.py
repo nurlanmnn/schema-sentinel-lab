@@ -4,6 +4,7 @@ Each change produces edits against the ORIGINAL source. The edits are merged onl
 when they do not overlap. Every use of a changed field needs a known role, so an
 unfamiliar code shape stops the draft instead of being guessed.
 """
+import re
 from tree_sitter import Language, Parser
 from patchgen.binding_analysis import analyze_bindings
 from patchgen.detector import MULTIPLE, detect
@@ -39,6 +40,7 @@ class Source:
         references, _ = analyze_bindings(file['source_context'], self.language, event, schema_path, file['path'])
         self.proved = {(ref['line'], ref['column']) for ref in references}
         self.csharp_scope = self.decoded_scope() if self.language == 'csharp' else None
+        self.one_request = self.language == 'python' or self.single_request()
 
     def text(self, node):
         return self.raw[node.start_byte:node.end_byte].decode() if node else ''
@@ -62,6 +64,13 @@ class Source:
         decoder = self.text(value.child_by_field_name('function')) if value.type == 'invocation_expression' else ''
         inside = block and all(block.start_byte <= node.start_byte < block.end_byte for node in uses)
         return block if inside and decoder == self.csharp_type + '.Parser.ParseFrom' else None
+
+    def single_request(self):
+        """`request` may be introduced once, as a parameter. Python reads it by key, which messages do not allow."""
+        introduced = [node.parent.type for node in self.nodes
+                      if node.type in ('identifier', 'implicit_parameter', 'shorthand_property_identifier_pattern') and self.text(node) == 'request'
+                      and node.parent.type not in ('member_expression', 'member_access_expression')]
+        return len(introduced) == 1 and introduced[0] in ('arrow_function', 'lambda_expression', 'parameter', 'required_parameter')
 
     def ancestor(self, node, *types):
         while node and node.type not in types:
@@ -103,7 +112,7 @@ class Source:
                 return 'observed' if self.observes(parent, parent.child_by_field_name('value')) else None
         elif self.language == 'typescript':
             if parent.type == 'member_expression' and parent.child_by_field_name('property') == node:
-                return 'request' if self.child(parent, 'object') == 'request' else 'read' if self.is_field(node) else None
+                return 'read' if self.is_field(node) else 'request' if self.one_request and self.child(parent, 'object') == 'request' else None
             if parent.type == 'property_signature':
                 owner = self.ancestor(parent, 'interface_declaration')
                 return 'request' if owner and self.child(owner, 'name') == 'Request' else None
@@ -112,7 +121,7 @@ class Source:
                         else 'observed' if self.observes(parent, parent.child_by_field_name('value')) else None)
         elif self.language == 'csharp':
             if parent.type == 'member_access_expression' and parent.child_by_field_name('name') == node:
-                return 'request' if self.child(parent, 'expression') == 'request' else 'read' if self.is_field(node) else None
+                return 'read' if self.is_field(node) else 'request' if self.one_request and self.child(parent, 'expression') == 'request' else None
             record = self.ancestor(parent, 'record_declaration')
             if record:
                 return 'request' if self.child(record, 'name').endswith('Request') else None
@@ -134,6 +143,17 @@ class Source:
                 yield node, value, value in names(old)
             elif literal_string(node, self.raw, self.language) in keys:
                 yield node, value, value in (f"'{old}'", f'"{old}"')
+
+    def leftover(self, handled):
+        """First line where the old name appears in code or text that was not classified. Comments are ignored."""
+        old = self.event['old_name']
+        word = re.compile(r'(?<!\w)(' + '|'.join(sorted(map(re.escape, names(old)))) + r')(?!\w)')
+        for node in self.nodes:
+            if node.child_count or 'comment' in node.type or not word.search(self.text(node)):
+                continue
+            if not any(start <= node.start_byte and node.end_byte <= end for start, end in handled):
+                return node.start_point.row + 1
+        return None
 
 
 def candidate_lines(file, event):
@@ -168,6 +188,9 @@ def rename(file, event, behavior, schema_path):
             after = None if role == 'request' else after_names[source.language]
         edits.append(dict(change=old, line=line, role=role, start_byte=node.start_byte, end_byte=node.end_byte,
                           before=value, after=after))
+    missed = source.leftover([(edit['start_byte'], edit['end_byte']) for edit in edits])
+    if missed:
+        raise ContractError(f'unknown use of {old} at {file["path"]}:{missed}')
     if {edit['line'] for edit in edits} != lines:
         raise ContractError(f'unresolved uses of {old} in {file["path"]}')
     return [edit for edit in edits if edit['after'] is not None], [edit for edit in edits if edit['after'] is None]

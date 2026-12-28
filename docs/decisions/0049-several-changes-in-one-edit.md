@@ -28,7 +28,8 @@ an added field needs a rule for how the services should use it.
 
 The recipe gives each use of a renamed field a role: written to the message, read from the message, shown in the output,
 or read from the request. In Python and TypeScript, the import evidence must prove that a read or write belongs to the
-changed message. In C#, `entity` must have one meaning in the file. An unknown use stops the draft. The request must say what happens to output names and request
+changed message. In C#, `entity` must have one meaning in the file. An unknown use stops the draft, and so does any place
+outside a comment where the old name is left over. The request must say what happens to output names and request
 names, because the schema cannot tell us.
 
 ## What was tested
