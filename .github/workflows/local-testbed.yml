@@ -3,7 +3,7 @@ name: Local testbed
 on:
   pull_request:
   push:
-    branches: [main, ci-patch-tests]
+    branches: [main]
 
 permissions:
   contents: read

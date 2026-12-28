@@ -112,11 +112,11 @@ The IDs are ours. The text is shortened from sections 4.1 and 9 of the proposal.
 | T1 testbed (29 tests) and T2 | GitHub, on Windows, macOS and Ubuntu | Pass |
 | T1 dashboard (16 tests) | GitHub, on Ubuntu | Pass |
 | T1 random-message and mixed-version checkers (14 tests) | GitHub, on Windows, macOS and Ubuntu | Pass |
-| T1 patch generation (365 tests) | Our Mac, run by hand | Pass |
+| T1 patch generation (365 tests) | GitHub, on Ubuntu, and our Mac | Pass |
 | T3, seed 1 and one random seed | GitHub, on Windows, macOS and Ubuntu | Pass |
 
-GitHub runs T2, T3 and part of T1 on every pull request and every change to `main`, and builds the dashboard page. It does **not** run the 365
-patch-generation unit tests or T4. We run those by hand.
+GitHub runs T1, T2 and T3 on every pull request and every change to `main`, and builds the dashboard page. It does
+**not** run T4 to T8. We run those by hand.
 
 ### Benchmark and measurements without a model
 
@@ -200,7 +200,7 @@ T9 need the [model server](../patch-generation/selfhosted-amd-inkling.md).
 | No held-out cases (T9) | M3 cannot be claimed. The runner and its sealing rules are tested | A teammate who has not seen model answers approves the [packet](../patch-generation/held-out-approval-packet.md) |
 | No human timing (T10) | M5 cannot be claimed | One person makes a change by hand, and one reviews a patch |
 | No sponsor cases in the benchmark | We wrote every case, so our own mistakes may repeat in the answers | The sponsor's 3 to 5 change stories |
-| GitHub skips the patch-generation tests | A mistake there could reach `main` unnoticed | Add them to the workflow |
+| The patch-generation tests do not run on Windows | A Windows-only problem could be missed | Make the pinned code generators work on Windows |
 | The repair loop has not run on this model's failures | Its rules are tested, but we cannot say how much it helps | Run it on the failed cases |
 | T8 is not repeated with the locked file | The 11/15 may not carry over exactly | Seal the cases again and rerun |
 | C# lines are found by syntax only | The locator cannot prove a C# line uses the changed field, so a person must check | Add type checks for C#, or accept it |
