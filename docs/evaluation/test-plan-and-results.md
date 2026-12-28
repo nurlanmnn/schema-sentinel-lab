@@ -111,9 +111,9 @@ The IDs are ours. The text is shortened from sections 4.1 and 9 of the proposal.
 | Test | Where, on 2026-12-28 | Result |
 | --- | --- | --- |
 | T1 testbed (29 tests) and T2 | GitHub, on Windows, macOS and Ubuntu | Pass |
-| T1 dashboard (16 tests) | GitHub, on Ubuntu | Pass |
+| T1 dashboard (17 tests) | GitHub, on Ubuntu | Pass |
 | T1 random-message and mixed-version checkers (14 tests) | GitHub, on Windows, macOS and Ubuntu | Pass |
-| T1 patch generation (365 tests) | GitHub, on Ubuntu, and our Mac | Pass |
+| T1 patch generation (382 tests) | GitHub, on Ubuntu, and our Mac | Pass |
 | T3, seed 1 and one random seed | GitHub, on Windows, macOS and Ubuntu | Pass |
 
 GitHub runs T1, T2 and T3 on every pull request and every change to `main`, and builds the dashboard page. It does
