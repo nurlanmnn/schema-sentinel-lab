@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 from patchgen.generator import save
-from patchgen.live_suite import LOCKED_CONFIG, LOCKED_DECISION, collect, prompt_fingerprints, require_locked_prompts
+from patchgen.live_suite import LOCKED_CONFIG, LOCKED_DECISION, collect, prompt_fingerprints, require_free_ports, require_locked_prompts, restore_interrupts
 from run_demo import check_output
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -201,7 +201,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--max-rounds', type=int, choices=(1, 2), default=2)
     args = parser.parse_args()
+    restore_interrupts()
     try:
+        require_free_ports()
         return execute(args.source, args.output, args.max_rounds)
     except (OSError, ValueError, RuntimeError) as error:
         print(str(error), file=sys.stderr)

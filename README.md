@@ -182,7 +182,7 @@ run, so silent prompt tuning is caught.
 | NVIDIA comparison (8 model-eligible cases) | Nemotron Ultra 2/8 → 5/8 as prompts improved; Gemma 6/8; Laguna 2/8 | [decision 0038](docs/decisions/0038-nvidia-model-prompt-evaluation.md), [decision 0039](docs/decisions/0039-laguna-coding-model-trial.md) |
 | Locked Gemma, first pass | 6/8 validated | [decision 0042](docs/decisions/0042-bounded-repair-loop.md) |
 | Locked Gemma + repair loop | 7/8 within one round (33 requests in total) | [decision 0042](docs/decisions/0042-bounded-repair-loop.md) |
-| Inkling 2 Mini Q8, self-hosted | 8/8 development cases; 11/15 on 5 sealed fresh cases (Gemma 9/15) | [decision 0045](docs/decisions/0045-locked-inkling-configuration.md), [screening plan](docs/patch-generation/model-screening-plan.md) |
+| Inkling 2 Mini Q8, self-hosted | 8/8 development cases (7/8 on a second run, NVIDIA GPU); 11/15 on 5 sealed fresh cases (Gemma 9/15) | [decision 0045](docs/decisions/0045-locked-inkling-configuration.md), [screening plan](docs/patch-generation/model-screening-plan.md) |
 
 **Caveat:** all eight model cases were also used while developing the prompt, so 6/8, 7/8 and 8/8
 are *development* numbers, not proof the model works on new changes. The fix is **held-out
