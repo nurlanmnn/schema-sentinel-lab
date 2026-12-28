@@ -1,4 +1,4 @@
-# Recommendation memo (draft, 2026-12-25)
+# Recommendation memo (draft, 2026-12-28)
 
 **For:** program office reader. **From:** Schema Sentinel team, UCF.
 **Status:** draft. The held-out test and human timing are not done, so these recommendations may change.
@@ -15,7 +15,7 @@ changes by itself. We recommend a limited pilot only after the held-out test is 
 | --- | --- | --- |
 | Detecting and classifying structural changes | Automate | 20/20 correct on our cases. It stops when it does not understand a change |
 | Finding affected code | Automate, and have a person check the list | 137/137 lines found, with 61 extras. One known miss in 65 lines in a harder set |
-| Drafting renames, removals and type changes | Automate the draft, and review every patch | These passed in every attempt with the chosen model |
+| Drafting renames, removals and type changes | Automate the draft, and review every patch | 24 of 25 attempts passed with the chosen model. One type change did not compile |
 | Drafting changes that make a field optional | Keep manual for now | Only 2 of 6 attempts passed |
 | Changes of unit or meaning | A person states the meaning; the tool may draft | The tool flags a changed comment but does not know what it means |
 | Changes that need a policy, such as what to do with old data | Keep the decision manual | 9 of our 20 cases need a choice that is not in the schema |
@@ -34,13 +34,14 @@ changes by itself. We recommend a limited pilot only after the held-out test is 
   [mixed-version results](mixed-versions.md).
 - **Our testbed is small.** It has three simple services and public, made-up data. Real systems are larger, use more
   languages and may have hand-written structures, which we have not tested.
-- **Small samples.** We have 8 development cases and 15 further attempts. We cannot state a reliable success rate.
+- **Small samples.** We have 8 development cases, run twice, and 15 further attempts. We cannot state a reliable success rate.
 
 ## What fielding would take
 
 1. **A model you host.** Real data may be controlled, so it should not go to an outside service. We chose an
    Apache 2.0 model from a US company. Its file is 28 GB. Our server used about 33 GB of GPU memory
-   while set up for four requests at once. We have not yet tested it on a 32 GB workstation card.
+   on an AMD card while set up for four requests at once, and 44 GB on an NVIDIA card. It did not fit a 40 GB NVIDIA
+   card with those settings. We have not found settings for a 32 GB workstation card.
 2. **Tests for each real system.** The tool is only as safe as the tests behind it. Each system needs a build, unit tests
    and a check that messages keep their meaning between systems.
 3. **A written meaning for each change.** The person who changes the schema should state units, defaults and treatment of
