@@ -101,6 +101,8 @@ a released item unavailable. The unit change is labelled `renaming` and gave wro
   runs and list them in the [screening record](../patch-generation/model-screening-plan.md).
 - The screening runs recorded a model file hash that matches no published file. The later locked run
   used the published file and got 8/8. The 11/15 has not been repeated with that file.
+- A second locked run on an NVIDIA GPU got 7/8, not 8/8. One C# patch did not compile. The score varies between
+  runs, so 8/8 should not be read as a fixed rate ([decision 0047](../decisions/0047-nvidia-host-for-the-locked-model.md)).
 - A person wrote the meaning of every change. We have not tested the model working it out by itself.
 - The random messages use the current schemas, not the ones each migration produces. They do not cover
   Pub/Sub.

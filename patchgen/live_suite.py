@@ -7,6 +7,8 @@ import hashlib
 from importlib import import_module
 import json
 from pathlib import Path
+import signal
+import socket
 import subprocess
 import sys
 import time
@@ -178,6 +180,29 @@ def collect(target, exit_code, elapsed):
     return result
 
 
+def restore_interrupts():
+    """Undo an inherited "ignore SIGINT" (a job started with `nohup ... &`).
+
+    The validation harness stops its services with SIGINT. If child processes inherit SIG_IGN, those
+    services survive, hold ports 8000-8002, and make every later case fail for a reason unrelated to the model.
+    """
+    if signal.getsignal(signal.SIGINT) == signal.SIG_IGN:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+
+
+def require_free_ports(ports=(8000, 8001, 8002)):
+    """Refuse to start when validation could not run, before any request or one-shot attempt is spent."""
+    for port in ports:
+        with socket.socket() as sock:
+            if sys.platform != 'win32':
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                sock.bind(('127.0.0.1', port))
+            except OSError:
+                raise RuntimeError(f'Port {port} is in use, so generated patches could not be validated. '
+                                   'Stop the program using it and try again.') from None
+
+
 def execute(output,model,strategy='candidate_edits', *, full_benchmark=False, backend='ollama', cases=None, locked=False,
             held_out=None, rerun_reason=None, fresh=False, sample=None):
     if locked and dict(backend=backend, model=model, strategy=strategy) != LOCKED_CONFIG:
@@ -331,8 +356,10 @@ def main():
     parser.add_argument('--held-out', type=Path, help='sealed held-out registry; requires --locked')
     parser.add_argument('--rerun-reason', help='record a separate, non-substituting rerun of already-attempted held-out or fresh cases')
     args=parser.parse_args()
+    restore_interrupts()
     try:
         config = resolve_configuration(args)
+        require_free_ports()
         return execute(args.output,config['model'],config['strategy'], full_benchmark=args.full_benchmark,
                        backend=config['backend'],cases=args.case,locked=args.locked,
                        held_out=args.held_out, rerun_reason=args.rerun_reason, fresh=args.fresh, sample=args.sample)

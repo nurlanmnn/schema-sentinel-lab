@@ -1,6 +1,8 @@
 """Actual model rate must not count deterministic passes or missing artifacts."""
 import json
 from pathlib import Path
+import signal
+import socket
 import tempfile
 import unittest
 from unittest import mock
@@ -16,6 +18,25 @@ class LiveSuiteTests(unittest.TestCase):
                 (root/'summary.json').write_text(json.dumps({'status':status,'mode':mode,'results':[]}))
                 with self.assertRaises(ValueError):analyze(root,Path(tmp)/'analysis')
                 self.assertFalse((Path(tmp)/'analysis').exists())
+
+    def test_inherited_ignored_interrupt_is_restored_for_child_processes(self):
+        from patchgen.live_suite import restore_interrupts
+        previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+        try:
+            restore_interrupts()
+            self.assertIs(signal.getsignal(signal.SIGINT), signal.default_int_handler)
+        finally:
+            signal.signal(signal.SIGINT, previous)
+
+    def test_occupied_validation_port_is_refused(self):
+        from patchgen.live_suite import require_free_ports
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            sock.listen()
+            port = sock.getsockname()[1]
+            with self.assertRaisesRegex(RuntimeError, f'Port {port} is in use'):
+                require_free_ports((port,))
+        require_free_ports((port,))
 
     def test_locked_configuration_is_exact_and_refuses_overrides(self):
         from argparse import Namespace
@@ -36,7 +57,8 @@ class LiveSuiteTests(unittest.TestCase):
     def test_locked_cli_selects_0045_and_refuses_overrides(self):
         from patchgen import live_suite
         args=['live_suite','--output','unused','--locked']
-        with mock.patch('sys.argv',args), mock.patch.object(live_suite,'execute',return_value=0) as execute:
+        with mock.patch('sys.argv',args), mock.patch.object(live_suite,'execute',return_value=0) as execute, \
+             mock.patch.object(live_suite,'require_free_ports'):
             self.assertEqual(live_suite.main(),0)
             self.assertEqual(execute.call_args.args[1:],('inkling-2-mini-q8_0','candidate_semantic_blocks'))
             self.assertEqual(execute.call_args.kwargs['backend'],'selfhosted')
